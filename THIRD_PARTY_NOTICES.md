@@ -17,6 +17,7 @@ own licenses; all of them are permissive and compatible with BSD-3-Clause.
 | **libavif** | `c5240fc7` (v1.4.2) | BSD-2-Clause; bundled libyuv subset under BSD-3-Clause; `src/obu.c` under BSD-2-Clause (VideoLAN / dav1d authors) | Copyright 2019 Joe Drago and contributors — https://github.com/AOMediaCodec/libavif |
 | **SVT-AV1** (`SvtAv1Enc`) | `462771f8` (v4.3.1) | BSD-3-Clause Clear (no express patent grant) **and** Alliance for Open Media Patent License 1.0 | Copyright (c) 2021, Alliance for Open Media; Intel Corporation and contributors — https://gitlab.com/AOMediaCodec/SVT-AV1 |
 | **fastfeat** (bundled in SVT-AV1, `third_party/fastfeat`) | as shipped with SVT-AV1 v4.3.1 | BSD-3-Clause style (non-endorsement: University of Cambridge) | Copyright (c) 2006, 2008 Edward Rosten |
+| **x86.h** (bundled in SVT-AV1, `third_party/aom/aom_ports`) | as shipped with SVT-AV1 v4.3.1 | BSD-2-Clause **and** Alliance for Open Media Patent License 1.0 | Copyright (c) 2016, Alliance for Open Media |
 | **libaom** (encoder only) | `b141d9c4` (v3.15.3) | BSD-2-Clause **and** Alliance for Open Media Patent License 1.0 | Copyright (c) 2016, Alliance for Open Media — https://aomedia.googlesource.com/aom |
 | **x86inc.asm** (bundled in libaom, `third_party/x86inc`) | as shipped with libaom v3.15.3 | ISC (permission to use, copy, modify, and/or distribute) | Copyright (C) 2005-2019 x264 project |
 
@@ -32,6 +33,11 @@ Notes:
 - **SVT-AV1**'s `third_party/safestringlib` (MIT) is only compiled when the C
   runtime lacks `strnlen_s`/`strncpy_s`/`strcpy_s`; the MSVC build uses the
   UCRT functions, so it is not linked.
+- **SVT-AV1** includes `third_party/aom/aom_ports/x86.h` from `common_dsp_rtcd.c`
+  (BSD-2-Clause, Copyright (c) 2016 Alliance for Open Media, plus the AOM
+  Patent License 1.0). The same license texts are bundled as
+  `licenses/LICENSE.aom` and `licenses/PATENTS.aom`; the other files under
+  `third_party/aom/inc` are headers not used by the encoder library.
 - **libaom** is built with `CONFIG_AV1_DECODER=0` and encoder only. Its
   `third_party/x86inc/x86inc.asm` (ISC) is included by libaom's x86 assembly
   files, so its notice is bundled as `licenses/LICENSE.aom-x86inc.txt`.
@@ -90,7 +96,8 @@ environment for generating synthetic test images and running the test-suite:
 - `LICENSE.SVT-AV1` — BSD-3-Clause Clear license of SVT-AV1
 - `PATENTS.SVT-AV1` — Alliance for Open Media Patent License 1.0
 - `LICENSE.SVT-AV1-fastfeat` — fastfeat license
-- `LICENSE.aom` — BSD-2-Clause license of libaom
+- `LICENSE.aom` — BSD-2-Clause license of libaom (also covers SVT-AV1's
+  `third_party/aom/aom_ports/x86.h`)
 - `PATENTS.aom` — Alliance for Open Media Patent License 1.0
 - `LICENSE.aom-x86inc.txt` — ISC notice for x86inc.asm
 - `LICENSE.aom-highway` — BSD-3-Clause license text from libaom's bundled

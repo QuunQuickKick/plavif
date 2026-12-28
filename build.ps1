@@ -348,6 +348,19 @@ if (Test-Path $aomHighway) {
   Copy-Item $aomHighway (Join-Path $licDir 'LICENSE.aom-highway') -Force
 }
 
+# Verify that the builder's absolute paths did not leak into the binary
+# (trim_paths.cmake must reach every dependency, including SVT-AV1).
+if ($root.Length -gt 3) {
+  $exePath = Join-Path $distDir 'plavif.exe'
+  $exeText = [System.Text.Encoding]::GetEncoding(28591).GetString(
+    [System.IO.File]::ReadAllBytes($exePath))
+  foreach ($leakNeedle in @(($root + '\'), (($root -replace '\\', '/') + '/'))) {
+    if ($exeText.IndexOf($leakNeedle, [System.StringComparison]::Ordinal) -ge 0) {
+      Fail "builder path '$leakNeedle' is embedded in plavif.exe (trim_paths.cmake not applied?)"
+    }
+  }
+}
+
 # Verify that the packaged executable reports the version from VERSION.
 $versionOut = (& (Join-Path $distDir 'plavif.exe') --version | Out-String).Trim()
 if ($LASTEXITCODE -ne 0 -or -not $versionOut.StartsWith("plavif $plavifVersion ")) {
@@ -367,7 +380,7 @@ if (-not $SkipTests) {
   $venvPy = Join-Path $root '.venv\Scripts\python.exe'
   if (Test-Path $venvPy) {
     Write-Step 'Running tests'
-    if (-not (Test-Path (Join-Path $root 'tests\data\photo_srgb_16.tif'))) {
+    if (-not (Test-Path (Join-Path $root 'tests\data\photo_orient6_8.png'))) {
       Write-Host '  generating tests/data ...'
       & $venvPy (Join-Path $root 'tests\make_testdata.py')
       if ($LASTEXITCODE -ne 0) { Fail 'tests\make_testdata.py failed' }

@@ -18,7 +18,7 @@
    - 出力先は入力と同じフォルダ、または `outdir`。入力と同一ファイルになる場合は `_avif` を付けて回避する。
 4. **エンコード（`encode.cc`、libavif 1.4.2 公開 C API）**
    - **エンコーダ選択**:
-     - `encoder=auto`: グレースケール（1 チャンネル）または `lossless=true` は **libaom**。それ以外の 3 チャンネル損失ありは **SVT-AV1** を試し、失敗したら `note:` を出して libaom にフォールバックする。
+     - `encoder=auto`: グレースケール（1 チャンネル）または `lossless=true` は **libaom**。それ以外の 3 チャンネル損失ありは **SVT-AV1** を試し、失敗したら `note:` を出して libaom にフォールバックする。本ビルドの SVT-AV1 が実際にエンコードできるのは 4:2:0 の 8/10bit のみで、4:2:2・4:4:4・12bit・ロスレスは失敗して libaom にフォールバックする（`encoder=svt` 明示時はエラー）。
      - `encoder=svt`: SVT-AV1 のみ（グレースケールはエラー、SVT が未対応の設定ではエラー）。
      - `encoder=aom`: libaom のみ。
      - 起動時に `svt_av1_set_log_callback()` で SVT-AV1 の標準出力ログを抑制する（GUI ツールのため）。
@@ -76,6 +76,7 @@
 | libavif（同梱 libyuv サブセット含む） | v1.4.2（`c5240fc7`） | BSD-2-Clause（libyuv 部分 BSD-3-Clause） | ✓（`avif.lib`） |
 | SVT-AV1（`SvtAv1Enc`） | v4.3.1（`462771f8`） | BSD-3-Clause Clear ＋ AOM Patent License 1.0 | ✓（`SvtAv1Enc.lib`） |
 | fastfeat（SVT-AV1 同梱） | v4.3.1 同梱 | BSD-3-Clause（Edward Rosten / University of Cambridge） | ✓（`SvtAv1Enc` にリンク） |
+| x86.h（SVT-AV1 同梱 `third_party/aom/aom_ports`） | v4.3.1 同梱 | BSD-2-Clause ＋ AOM Patent License 1.0 | ✓（`common_dsp_rtcd.c` が include。`LICENSE.aom`／`PATENTS.aom` で同梱） |
 | libaom（エンコーダのみ） | v3.15.3（`b141d9c4`） | BSD-2-Clause ＋ AOM Patent License 1.0 | ✓（`aom.lib`） |
 | x86inc.asm（libaom 同梱） | v3.15.3 同梱 | ISC（x264 project） | ✓（x86 アセンブリに使用） |
 | safestringlib（SVT-AV1 同梱） | v4.3.1 同梱 | MIT | –（MSVC では未コンパイル） |

@@ -106,5 +106,5 @@ encoder=auto
 - **AVIF 入力のデコードは非対応**。入力は TIFF / PNG / JPEG / BMP / GIF（WIC が読める形式）。
 - **アニメーション AVIF・プログレッシブ AVIF** は非対応（静止画 1 枚のみ）。
 - ICC を保持した場合の CICP は原色・伝達特性 unspecified、行列係数 BT.601 です。HDR / PQ の ICC を一部ビューアで正しく表示できない可能性があります。
-- SVT-AV1 は 4:2:2 の高ビット深度やロスレスに未対応です（`encoder=auto` では libaom にフォールバック）。
+- 本ビルドの SVT-AV1 は 4:2:0 の 8bit/10bit のみエンコードできます。4:2:2・4:4:4・12bit・ロスレスを SVT-AV1 で指定すると失敗しますが、`encoder=auto` では `note:` を出して libaom にフォールバックします。
 - 画像サイズは WIC の上限（65535×65535）およびピクセルバッファ 2GiB の上限に従います。

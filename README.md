@@ -14,7 +14,7 @@
 - 16bit 入力は既定で **10bit AVIF** に変換（8bit 入力は 8bit のまま）。`--depth 12` で 12bit も選択可能
 - 既定は 4:2:0・`quality=80`・`effort=6`（SVT-AV1）。`--subsampling 444`、`--encoder aom` などで調整可能
 - **ロスレス**（`--lossless` / `lossless=true`）は 4:4:4・identity 行列・量子化 0 でエンコード。8bit 入力は画素完全一致。16bit 入力は AV1 の上限である 12bit に丸められるため完全一致にはならない
-- エンコーダは **SVT-AV1**（高速）と **libaom**（グレースケール・ロスレス、SVT 失敗時のフォールバック）を内蔵。`encoder=auto` で自動選択
+- エンコーダは **SVT-AV1**（高速、4:2:0 の 8/10bit 向け）と **libaom**（グレースケール・ロスレス・4:4:4/4:2:2/12bit、SVT 失敗時のフォールバック）を内蔵。`encoder=auto` で自動選択
 - グレースケール入力は libaom の 4:0:0（モノクロ）でエンコード
 - ICC プロファイル・EXIF（カメラ・レンズ・露出・撮影日時・GPS など）・XMP を保持。EXIF の Orientation は AVIF の `irot`/`imir` として常に反映（`--no-exif` でも保持）
 - ICC を埋め込まない場合は sRGB（BT.709 原色／sRGB 伝達特性／BT.601 行列・フルレンジ）としてタグ付け

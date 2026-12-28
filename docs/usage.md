@@ -114,8 +114,8 @@ plavif.exe -o D:\Export --suffix "" --keep-temp NZ6_1222_DxO.tif
 |---|---|
 | `invalid encoder` などの引数エラーで終了コード 2 | 値の範囲を確認（`quality` 0〜100、`effort` 1〜10、`encoder` は auto/svt/aom、`subsampling` は 420/422/444/400/auto、`depth` は auto/8/10/12） |
 | `SVT-AV1 does not support grayscale AVIF; use encoder=aom` | グレースケール入力に `--encoder svt` を指定した。`auto` または `aom` にする |
-| `SVT-AV1 encoding failed ... retried with libaom` の note が出る | SVT-AV1 が対応しない組み合わせ（例: 10bit 4:2:2）だったため libaom で成功した。`encoder=aom` を明示すれば note は出ない |
-| `libavif encoding failed: SVT-AV1 does not support ...` / `Encoding of color planes failed` | `--encoder svt` 明示時に SVT-AV1 が未対応の設定（4:2:2 の高ビット深度、ロスレスなど）。`--encoder aom` または `auto` を使う |
+| `SVT-AV1 encoding failed ... retried with libaom` の note が出る | SVT-AV1 が対応しない組み合わせ（4:2:2・4:4:4・12bit・ロスレスなど）だったため libaom で成功した。`encoder=aom` を明示すれば note は出ない |
+| `libavif encoding failed: ... Encoding of color planes failed` | `--encoder svt` 明示時に SVT-AV1 が未対応の設定（4:2:2・4:4:4・12bit・ロスレス。SVT-AV1 は 4:2:0 の 8/10bit のみ対応）。`--encoder aom` または `auto` を使う |
 | 出力が既存ファイルと置き換わらず `-1` が付いた | 既存出力が他プロセスに開かれているか読み取り専用。既存ファイルを閉じてから再実行するか、`-1` 付きのファイルを使う |
 | 途中の TIFF が残っている | エンコードに失敗したか `--keep-temp` / `delete_temp=false` が有効。ログ（`%LOCALAPPDATA%\plavif\plavif.log`）を確認 |
 | ログを確認したい | `%LOCALAPPDATA%\plavif\plavif.log`（2MB を超えると `.old` にローテーション）。`log=false` で無効化 |

@@ -473,6 +473,41 @@ def main():
                   "orient o6noexif should drop EXIF but keep irot")
         decode_rgb(p_o)
 
+    # All EXIF orientations map to the expected irot/imir properties.
+    orient_expected = {
+        2: {"imir": 1},
+        3: {"irot": 2},
+        4: {"imir": 0},
+        5: {"irot": 1, "imir": 0},
+        6: {"irot": 3},
+        7: {"irot": 3, "imir": 0},
+        8: {"irot": 1},
+    }
+    small_cols = (np.mgrid[0:48, 0:64][1] * 4 % 256).astype(np.uint8)
+    small_rows = small_cols[:, ::-1]
+    small_rgb = np.dstack([small_cols, small_rows, small_cols])
+    for orient, want in orient_expected.items():
+        ex = Image.Exif()
+        ex[0x0112] = orient
+        fn = work(f"orient_{orient}.png")
+        Image.fromarray(small_rgb, "RGB").save(fn, exif=ex.tobytes())
+        odir = work(f"orient_{orient}")
+        os.makedirs(odir)
+        rc, out, err = run(["--quiet", "--encoder", "aom", "--effort", "10",
+                            "-o", odir, fn])
+        op = os.path.join(odir, f"orient_{orient}_avif.avif")
+        check(rc == 0 and os.path.exists(op),
+              f"orient {orient}: rc={rc} err={err!r}")
+        info = ac.parse_avif(op)
+        got = {}
+        irot = one_prop(info, "irot")
+        imir = one_prop(info, "imir")
+        if irot is not None:
+            got["irot"] = irot["angle"]
+        if imir is not None:
+            got["imir"] = imir["axis"]
+        check(got == want, f"orient {orient}: got {got}, want {want}")
+
     # Malformed EXIF payload in PNG is skipped, image still encodes.
     bad_png = work("bad_exif.png")
     small_rgb = src8_rgb[:96, :96].astype(np.uint8)
@@ -562,6 +597,31 @@ def main():
     check(rc == 0 and os.path.exists(os.path.join(naming, "custom_avif.avif")) and
           not os.path.exists(custom) and "temp removed" in out,
           f"custom temp suffix: rc={rc} files={os.listdir(naming)} out={out!r}")
+
+    # Unicode paths, spaces and an uppercase extension.
+    uni_dir = work("日本語 フォルダ")
+    os.makedirs(uni_dir)
+    uni_in = os.path.join(uni_dir, "写真 テスト_DxO.TIF")
+    shutil.copyfile(data("photo_srgb_16_lzw.tif"), uni_in)
+    rc, out, err = run(["--suffix", "", uni_in])
+    uni_out = os.path.join(uni_dir, "写真 テスト.avif")
+    check(rc == 0 and os.path.exists(uni_out) and not os.path.exists(uni_in),
+          f"unicode path: rc={rc} err={err!r}")
+    check(decode_rgb(uni_out).size == (1800, 1200),
+          "unicode path output should decode")
+
+    # Tiny and odd dimensions with auto tiling.
+    odd_dir = work("odd")
+    os.makedirs(odd_dir)
+    for w_, h_ in [(1, 1), (17, 13)]:
+        arr = (np.arange(w_ * h_ * 3, dtype=np.uint32).reshape(h_, w_, 3) *
+               37 % 256).astype(np.uint8)
+        opng = os.path.join(odd_dir, f"odd_{w_}x{h_}.png")
+        Image.fromarray(arr, "RGB").save(opng)
+        rc, out, err = run(["--quiet", "-o", odd_dir, opng])
+        odd_out = os.path.join(odd_dir, f"odd_{w_}x{h_}_avif.avif")
+        check(rc == 0 and os.path.exists(odd_out),
+              f"odd size {w_}x{h_}: rc={rc} err={err!r}")
 
     # no-overwrite picks -1, -2, ...
     now = work("nooverwrite")
