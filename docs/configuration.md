@@ -1,0 +1,110 @@
+# 設定ファイル（`plavif.ini`）
+
+`plavif.exe` と同じフォルダにある `plavif.ini` を起動時に読み込みます。`--config PATH` で別のファイルを指定できます。コマンドライン引数は ini の設定より優先されます（`-q` と `--lossless` は後から指定した方が優先）。
+
+書式は `キー=値` の 1 行形式です。`#` または `;` で始まる行はコメント、前後の空白は無視されます。
+
+## 設定項目
+
+### エンコード
+
+| キー | 既定値 | 説明 |
+|---|---|---|
+| `quality` | `80` | 0〜100。libavif の `quality` にそのまま渡す。100 は量子化 0 だが 4:2:0 のままなら画素ロスレスではない |
+| `lossless` | `false` | `true` で画素ロスレス（4:4:4、identity 行列、量子化 0）。16bit 入力は 12bit に丸められる。`true` のときは `quality` / `subsampling` / `depth` より優先 |
+| `effort` | `6` | 1〜10。大きいほど低速で高圧縮。libavif の `speed = 11 - effort` に変換（0 が最遅、10 が最速） |
+| `encoder` | `auto` | `auto` / `svt` / `aom`。`auto` はカラーの損失ありを SVT-AV1、グレースケールとロスレスを libaom でエンコードし、SVT-AV1 が失敗したら libaom にフォールバックして `note:` を出す |
+| `subsampling` | `420` | `420` / `422` / `444` / `400` / `auto`。`400` はグレースケール入力専用。グレースケール入力は常に 4:0:0。`lossless=true` では 4:4:4 固定。`auto` はカラーで 4:2:0 |
+| `depth` | `auto` | `auto` / `8` / `10` / `12`。`auto` は 8bit 入力→8bit、16bit 入力→10bit。`lossless=true` では無視され、8bit 入力→8bit、16bit 入力→12bit |
+| `threads` | `0` | ワーカースレッド数。0 = 自動（論理コア数）、1 = 単一スレッド、上限 256 |
+
+### メタデータ
+
+| キー | 既定値 | 説明 |
+|---|---|---|
+| `keep_exif` | `true` | EXIF を保持。壊れた EXIF は警告を出してスキップ。Orientation は `keep_exif=false` でも `irot`/`imir` として保持 |
+| `keep_icc` | `true` | ICC プロファイルをそのまま埋め込む。サイズ（128B〜約 16MiB）と `acsp` 署名、色空間（RGB 画像には `RGB `、グレー画像には `GRAY`）を検証し、合わなければ埋め込まない |
+| `keep_xmp` | `true` | XMP を保持（16 MiB 以下）。PNG は非圧縮 iTXt の `XML:com.adobe.xmp`、JPEG は標準 XMP APP1 のみ。Extended XMP は非対応 |
+
+ICC を埋め込まない場合（`keep_icc=false`、ICC なし、ICC が不正でスキップ）は、画像を sRGB としてタグ付けします（原色 BT.709、伝達特性 sRGB、行列係数 BT.601、フルレンジ）。
+
+### 出力
+
+| キー | 既定値 | 説明 |
+|---|---|---|
+| `outdir` | 空 | 出力先フォルダ。空 = 入力と同じフォルダ。`%USERPROFILE%` などの環境変数を展開。相対パスは exe のフォルダ基準 |
+| `suffix` | `_avif` | 出力名の元名に付ける接尾辞。パス区切り文字やファイル名に使えない文字は不可。空も指定可 |
+| `temp_suffixes` | `_DxO, _openWith` | PhotoLab の中間ファイルとみなす接尾辞（カンマ・セミコロン・空白区切り、大文字小文字を区別しない、長いものから一致）。一致したファイルは出力名から接尾辞を除き、成功後に削除する |
+| `overwrite` | `true` | 既存出力を上書きする。`false` は `-1`, `-2` … の別名を付ける。`true` でも既存出力がロック／読み取り専用なら別名保存し `note:` を出す |
+| `delete_temp` | `true` | 中間ファイルをエンコード成功後に削除する |
+
+### 診断
+
+| キー | 既定値 | 説明 |
+|---|---|---|
+| `log` | `true` | `%LOCALAPPDATA%\plavif\plavif.log` に追記（2MB で `.old` にローテーション） |
+| `gui_errors` | `true` | コンソールなしで起動された場合（PhotoLab からなど）にエラーをメッセージボックスで表示 |
+| `progress` | `true` | 進捗表示。コンソールでは 2 ファイル以上で 1 行バー、コンソールなし＆リダイレクトなしなら小さな進捗ウィンドウ（1 ファイルでも表示）。`--no-progress` / `--quiet` でも無効 |
+
+不明なキーや不正な値は `config: ...` という警告を出し、その項目だけ無視して続行します。
+
+## おすすめ設定
+
+### 汎用（既定）
+
+```ini
+quality=80
+lossless=false
+effort=6
+encoder=auto
+subsampling=420
+depth=auto
+```
+
+8bit 入力は 8bit、16bit 入力は 10bit の 4:2:0 になり、互換性とサイズのバランスが取れます。色は SVT-AV1 で高速に処理されます。
+
+### 画質重視（時間をかけてよい場合）
+
+```ini
+quality=88
+lossless=false
+effort=8
+encoder=auto
+subsampling=420
+depth=auto
+```
+
+### 8bit 素材の画素ロスレス（アーカイブ向け）
+
+```ini
+lossless=true
+```
+
+libaom の 4:4:4・identity 行列でエンコードされます。8bit 入力は画素完全一致。16bit 入力は 12bit に丸められるため完全一致になりません（`note:` が出ます）。
+
+### グラフィック・スクリーンショット向け（4:4:4）
+
+```ini
+quality=85
+subsampling=444
+depth=8
+encoder=auto
+```
+
+色エッジの滲みを避けたい場合に。`subsampling=444` は 4:2:0 よりファイルが大きくなります。
+
+## 圧縮サイズの目安
+
+- AVIF（AV1）は写真では JPEG より小さくなりやすく、4:2:0・10bit は特に高圧縮です。
+- 4:4:4 やロスレス（4:4:4・量子化 0）はサイズが大きくなります（ロスレスは可逆圧縮なので元 TIFF より小さくなる程度）。
+- 具体的なサイズは画像の内容・解像度・`quality`・`effort` に大きく依存します。まずは既定値で試し、必要なら `quality` と `effort` を調整してください。
+
+## 制限事項
+
+- **アルファチャンネルは v1 では非対応**（透過は破棄）。
+- **16bit の完全ロスレスは不可**（AV1 の最大ビット深度は 12bit）。
+- **AVIF 入力のデコードは非対応**。入力は TIFF / PNG / JPEG / BMP / GIF（WIC が読める形式）。
+- **アニメーション AVIF・プログレッシブ AVIF** は非対応（静止画 1 枚のみ）。
+- ICC を保持した場合の CICP は原色・伝達特性 unspecified、行列係数 BT.601 です。HDR / PQ の ICC を一部ビューアで正しく表示できない可能性があります。
+- SVT-AV1 は 4:2:2 の高ビット深度やロスレスに未対応です（`encoder=auto` では libaom にフォールバック）。
+- 画像サイズは WIC の上限（65535×65535）およびピクセルバッファ 2GiB の上限に従います。
