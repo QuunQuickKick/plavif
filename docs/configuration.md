@@ -22,7 +22,7 @@
 
 | キー | 既定値 | 説明 |
 |---|---|---|
-| `keep_exif` | `true` | EXIF を保持。壊れた EXIF は警告を出してスキップ。Orientation は `keep_exif=false` でも `irot`/`imir` として保持 |
+| `keep_exif` | `true` | EXIF を保持。TIFF はクラシック TIFF の IFD を直接解析し、IFD0 の未知タグ・Rating、ExifIFD / GPS / Interop の全タグ、MakerNote のバイト列を保持する（画像構造タグと IFD1 サムネイルは除く）。BigTIFF・解析失敗時は WIC 再構築にフォールバックして `note:` を出し、上限超過時は MakerNote など大きなタグから省略して `note:` を出す。壊れた EXIF は警告を出してスキップ。Orientation は `keep_exif=false` でも `irot`/`imir` として保持 |
 | `keep_icc` | `true` | ICC プロファイルをそのまま埋め込む。サイズ（128B〜約 16MiB）と `acsp` 署名、色空間（RGB 画像には `RGB `、グレー画像には `GRAY`）を検証し、合わなければ埋め込まない |
 | `keep_xmp` | `true` | XMP を保持（16 MiB 以下）。PNG は非圧縮 iTXt の `XML:com.adobe.xmp`、JPEG は標準 XMP APP1 のみ。Extended XMP は非対応 |
 

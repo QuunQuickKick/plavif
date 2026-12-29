@@ -11,7 +11,7 @@
 2. **デコード（`win_decode.cc`、変更なし）**
    - ファイル先頭のマジックバイトで形式（TIFF / PNG / JPEG / BMP / GIF）を判定し、WIC で 1 フレーム目を読み込む。
    - ネイティブのピクセル形式から 8/16bit・RGB/グレーを判定し、`24bppRGB` / `48bppRGB` / `8bppGray` / `16bppGray` に変換する。RGBA 入力のアルファは WIC 変換で落ちる（v1 はアルファ非対応）。
-   - ICC は `GetColorContexts`（PNG の iCCP、TIFF のタグ 34675 へのフォールバックあり）、EXIF/XMP は JPEG の APP1、PNG の `eXIf` / 非圧縮 iTXt、TIFF の WIC メタデータ（EXIF 再構築、XMP タグ 700）から取得。BMP / GIF は EXIF / XMP なし。
+   - ICC は `GetColorContexts`（PNG の iCCP、TIFF のタグ 34675 へのフォールバックあり）。EXIF は JPEG の APP1、PNG の `eXIf`、TIFF はクラシック TIFF の IFD を直接解析して APP1 を構築する（IFD0 の未知タグ・Rating、ExifIFD / GPS / Interop の全タグ、MakerNote のバイト列を保持。画像構造タグと IFD1 サムネイルは除外）。BigTIFF や解析失敗時は WIC のメタデータから再構築し `note:` を出す。XMP は JPEG の APP1、PNG の非圧縮 iTXt、TIFF の WIC タグ 700 → クラシック TIFF 直接解析から取得。BMP / GIF は EXIF / XMP なし。
    - 16bit は 16bit のまま保持。画素バッファは 2GiB 上限、寸法は 65535×65535 上限。
 3. **出力名の決定**
    - `temp_suffixes`（既定 `_DxO` / `_openWith`）に一致する接尾辞を除去し、`元名 + suffix（既定 _avif） + .avif` を生成する。
@@ -61,7 +61,7 @@
 | 上書き | `--no-overwrite` は置換なし移動＋連番リトライ。`overwrite=true` でも既存出力がロック／読み取り専用で置換できない場合は `-1`, `-2` … の別名で保存する。同じ実行に含まれる他の入力や、それ以前に生成した出力とは衝突させず、常に `-1`, `-2` … へ退避する |
 | 一時ファイル | GUID ベースのランダム名を `CREATE_NEW` で作成（予測可能な名前・既存ファイルの切り詰めを回避） |
 | パス検証 | `suffix` にパス区切りや不正なファイル名文字を許可しない |
-| サイズ上限 | 画素バッファ 2GiB、寸法 65535×65535、ICC は 128 バイト以上・約 16MB 以下＋`acsp` 検証＋色空間シグネチャとチャンネル数の一致を確認、XMP は 16 MiB 以下（読み込み・埋め込み共通、超過は warning）、EXIF 1 エントリ 60KB、TIFF/PNG/JPEG のメタデータ読み込み上限 64MB |
+| サイズ上限 | 画素バッファ 2GiB、寸法 65535×65535、ICC は 128 バイト以上・約 16MB 以下＋`acsp` 検証＋色空間シグネチャとチャンネル数の一致を確認、XMP は 16 MiB 以下（読み込み・埋め込み共通、超過は warning）、TIFF の直接 EXIF 抽出は 16 MiB 以下（上限超過時は MakerNote → UserComment などの順で省略）、TIFF/PNG/JPEG のメタデータ読み込み上限 64MB |
 | メタデータ形式 | PNG iTXt は境界チェック付きで解析。TIFF タグ 700 は WIC の複数型とクラシック TIFF 直接解析（LE/BE、シーク読み出し）の両経路。BMP/GIF は EXIF/XMP を取得しない |
 | メタデータ読み込み | WIC の PROPVARIANT は null・巨大配列をガード。EXIF は TIFF ヘッダーに加えて IFD0 の範囲と次 IFD ポインターまで検証し、壊れた EXIF/XMP は警告して続行 |
 | Orientation 読み取り | EXIF の IFD0 を境界チェック付きで走査（リトル／ビッグエンディアン対応、不正値は 1） |

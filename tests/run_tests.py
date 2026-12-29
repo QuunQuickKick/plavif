@@ -45,6 +45,29 @@ def check(cond, msg):
         print("FAIL:", msg)
 
 
+def check_tiff_metadata(ex, label):
+    """Checks tags that the direct TIFF EXIF extraction must preserve."""
+    check(ex.get(271) == "TestMake", f"{label}: Make missing")
+    ifd = ex.get_ifd(0x8769)
+
+    def tag(t, default=None):
+        v = ex.get(t)
+        return ifd.get(t, default) if v is None else v
+
+    check(tag(18246) == 0, f"{label}: RatingPercent not preserved")
+    check(tag(18249) == 4, f"{label}: Rating not preserved")
+    check(tag(65000) == make_testdata.RICH_UNKNOWN_TAG,
+          f"{label}: unknown IFD0 tag not preserved")
+    check(ifd.get(42036) == "Test Lens 50mm f/1.8",
+          f"{label}: LensModel not preserved")
+    check(ifd.get(37510) == make_testdata.RICH_USER_COMMENT,
+          f"{label}: UserComment not preserved")
+    check(ifd.get(37500) == make_testdata.RICH_MAKER_NOTE,
+          f"{label}: MakerNote not preserved byte-for-byte")
+    gps = ex.get_ifd(0x8825)
+    check(gps.get(18) == "WGS-84", f"{label}: GPSMapDatum not preserved")
+
+
 def run(args, cwd=None):
     p = subprocess.run(
         [EXE, "--no-gui"] + args,
@@ -233,6 +256,9 @@ def main():
           "Exif item should start with a zero TIFF header offset")
     check(exif_item and exif_item["payload"][4:8] in (b"II*\x00", b"MM\x00*"),
           "Exif item should contain a TIFF header")
+    ex = Image.Exif()
+    ex.load(b"Exif\x00\x00" + exif_item["payload"][4:])
+    check_tiff_metadata(ex, "avif default")
     xmp_item = ac.find_mime_item(info, "application/rdf+xml")
     check(xmp_item is not None and xmp_item["payload"] == XMP,
           f"XMP item: {xmp_item and len(xmp_item['payload'])} vs {len(XMP)}")
