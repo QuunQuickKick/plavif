@@ -198,10 +198,10 @@ def main():
     p = os.path.join(outdir, "photo_srgb_8_avif.avif")
     check(rc == 0 and os.path.exists(p), f"default: rc={rc} err={err!r}")
     check(f"plavif {version} | libavif 1.4.2" in out and
-          "quality 80 | effort 6 | encoder auto | subsampling 420 | depth auto | threads auto" in out and
+          "quality 80 | effort 6 | encoder auto | subsampling 444 | depth auto | threads auto" in out and
           "exif on | icc on | xmp on" in out,
           f"default header: {out.splitlines()[0] if out else ''!r}")
-    check("| quality 80 | effort 6 | encoder svt | subsampling 4:2:0 | depth 8-bit |" in out,
+    check("| quality 80 | effort 6 | encoder aom | subsampling 4:4:4 | depth 8-bit |" in out,
           f"default per-file log: {out!r}")
     check("ICC yes | EXIF yes | XMP yes" in out, f"default metadata log: {out!r}")
     info = ac.parse_avif(p)
@@ -218,8 +218,8 @@ def main():
           f"pixi: {one_prop(info, 'pixi')}")
     av1c = one_prop(info, "av1C")
     check(av1c["high_bitdepth"] is False and av1c["monochrome"] is False and
-          av1c["chroma_subsampling_x"] is True and
-          av1c["chroma_subsampling_y"] is True and av1c["profile"] == 0,
+          av1c["chroma_subsampling_x"] is False and
+          av1c["chroma_subsampling_y"] is False and av1c["profile"] == 1,
           f"av1C: {av1c}")
     check(icc_prop(info) == src8_icc and len(icc_prop(info)) > 0,
           f"ICC should be embedded unchanged ({len(icc_prop(info))} vs {len(src8_icc)})")
@@ -254,17 +254,17 @@ def main():
     check(rc == 0 and "| quality 100 |" in out and "| lossless |" not in out,
           f"quality 100: rc={rc} out={out!r}")
     info = ac.parse_avif(p_q100)
-    check("encoder svt" in out and "subsampling 4:2:0" in out and
+    check("encoder aom" in out and "subsampling 4:4:4" in out and
           nclx_prop(info)["matrix_coefficients"] == 6,
-          "quality 100 without --lossless must stay 4:2:0/BT.601 (not lossless)")
+          "quality 100 without --lossless must stay 4:4:4/BT.601 (not lossless)")
     dec = decode_rgb(p_q100)
     check(not np.array_equal(rgb_array(dec), src8_rgb),
-          "quality 100 without --lossless should not be bit-exact for 4:2:0")
+          "quality 100 without --lossless should not be bit-exact")
 
     rc, out, err = run(["-o", outdir, "-q", "95", "-e", "9", "--encoder", "aom",
                         "--threads", "2", "--suffix", "_aom",
                         data("photo_srgb_8.png")])
-    check(rc == 0 and "quality 95 | effort 9 | encoder aom | subsampling 4:2:0 | depth 8-bit" in out,
+    check(rc == 0 and "quality 95 | effort 9 | encoder aom | subsampling 4:4:4 | depth 8-bit" in out,
           f"aom options: rc={rc} out={out!r}")
     check("threads 2" in out, f"threads 2 not in header: {out!r}")
 
@@ -282,14 +282,14 @@ def main():
           av1c["profile"] == 2,
           f"444/12 av1C/pixi: {av1c}")
 
-    # SVT-AV1 does not encode 10-bit 4:2:2 in this setup; auto must fall back
-    # to libaom and report it.
+    # SVT-AV1 does not encode 10-bit 4:2:2; auto must select libaom directly
+    # without attempting SVT-AV1.
     rc, out, err = run(["-o", outdir, "--subsampling", "422", "--depth", "10",
                         "--suffix", "_422", data("photo_srgb_16.tif")])
     p422 = os.path.join(outdir, "photo_srgb_16_422.avif")
-    check(rc == 0 and "retried with libaom" in out and
+    check(rc == 0 and "retried with libaom" not in out and
           "encoder aom | subsampling 4:2:2 | depth 10-bit" in out,
-          f"422/10 fallback: rc={rc} out={out!r}")
+          f"422/10 auto: rc={rc} out={out!r}")
     info = ac.parse_avif(p422)
     av1c = one_prop(info, "av1C")
     check(one_prop(info, "pixi")["bits"] == [10, 10, 10] and
@@ -316,13 +316,14 @@ def main():
     rc, out, err = run(["-o", outdir, "--suffix", "_16",
                         data("photo_srgb_16.tif")])
     p16 = os.path.join(outdir, "photo_srgb_16_16.avif")
-    check(rc == 0 and "| encoder svt | subsampling 4:2:0 | depth 10-bit |" in out,
+    check(rc == 0 and "| encoder aom | subsampling 4:4:4 | depth 10-bit |" in out,
           f"16-bit default: rc={rc} out={out!r}")
     info = ac.parse_avif(p16)
     av1c = one_prop(info, "av1C")
     check(one_prop(info, "pixi")["bits"] == [10, 10, 10] and
           av1c["high_bitdepth"] and not av1c["twelve_bit"] and
-          av1c["chroma_subsampling_x"] and av1c["chroma_subsampling_y"],
+          not av1c["chroma_subsampling_x"] and
+          not av1c["chroma_subsampling_y"],
           f"16-bit av1C: {av1c}")
     dec = decode_rgb(p16)
     check(mean_abs_diff(rgb_array(dec), rgb_array(src16)) < 6.0,
@@ -739,7 +740,8 @@ def main():
     check(os.path.exists(INI), "plavif.ini missing from repository")
     ini_text = read_bytes(INI).decode("utf-8")
     check("quality=80" in ini_text and "effort=6" in ini_text and
-          "suffix=_avif" in ini_text, "plavif.ini defaults")
+          "subsampling=444" in ini_text and "suffix=_avif" in ini_text,
+          "plavif.ini defaults")
 
     # --- Multiple inputs, quiet, verbose ------------------------------------
     multi = work("multi")

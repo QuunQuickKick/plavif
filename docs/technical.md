@@ -18,14 +18,14 @@
    - 出力先は入力と同じフォルダ、または `outdir`。入力と同一ファイルになる場合は `_avif` を付けて回避する。
 4. **エンコード（`encode.cc`、libavif 1.4.2 公開 C API）**
    - **エンコーダ選択**:
-     - `encoder=auto`: グレースケール（1 チャンネル）または `lossless=true` は **libaom**。それ以外の 3 チャンネル損失ありは **SVT-AV1** を試し、失敗したら `note:` を出して libaom にフォールバックする。本ビルドの SVT-AV1 が実際にエンコードできるのは 4:2:0 の 8/10bit のみで、4:2:2・4:4:4・12bit・ロスレスは失敗して libaom にフォールバックする（`encoder=svt` 明示時はエラー）。
+     - `encoder=auto`: グレースケール（1 チャンネル）、`lossless=true`、4:2:2/4:4:4、12bit は最初から **libaom** を選ぶ。4:2:0 の 8/10bit カラー損失ありだけ **SVT-AV1** を選び、失敗したら `note:` を出して libaom にフォールバックする（`encoder=svt` 明示時は、SVT が未対応の設定ならエラー）。
      - `encoder=svt`: SVT-AV1 のみ（グレースケールはエラー、SVT が未対応の設定ではエラー）。
      - `encoder=aom`: libaom のみ。
      - 起動時に `svt_av1_set_log_callback()` で SVT-AV1 の標準出力ログを抑制する（GUI ツールのため）。
    - **出力ビット深度**:
      - `lossless=true` → 8bit 入力は 8bit、16bit 入力は 12bit（AV1 の最大）。16bit では `note:` を出す。
      - それ以外は `depth` 指定（8/10/12）、`auto` は 8bit 入力→8bit、16bit 入力→10bit。
-   - **クロマ形式**: グレースケールは常に 4:0:0。`lossless=true` のカラーは 4:4:4。それ以外は `subsampling`（既定 4:2:0）。`400` をカラー入力に指定するとエラー。
+   - **クロマ形式**: グレースケールは常に 4:0:0。`lossless=true` のカラーは 4:4:4。それ以外は `subsampling`（既定 4:4:4、PhotoLab の JPEG 出力と同じ）。`400` をカラー入力に指定するとエラー。
    - **CICP**: ICC を埋め込む場合は原色・伝達特性 unspecified、行列係数 BT.601、フルレンジ（avifenc 既定と同じ）。ICC を埋め込まない場合は原色 BT.709、伝達特性 sRGB、行列係数 BT.601、フルレンジ。ロスレスのカラーは行列係数 identity、フルレンジ。
    - **画素変換**:
      - RGB: `avifImageCreate` → `avifRGBImageSetDefaults`（`format=AVIF_RGB_FORMAT_RGB`、入力深度 8 または 16、`rowBytes = width*3*bytes`）→ `avifImageRGBToYUV()`。libavif が深度変換（16→10/12bit など）と色変換を行う。
@@ -102,4 +102,4 @@
 - `tests\run_tests.py` は E2E テスト（Pillow 13 の AVIF デコード、numpy での画素比較、`tests\avif_check.py` の簡易 ISOBMFF パーサでのコンテナ検証）。
 - `tests\avif_check.py` は `ftyp`、`meta`/`iinf`/`iloc`/`pitm`/`iprp`、アイテム（`av01`/`Exif`/`mime`）、プロパティ（`ispe`/`pixi`/`av1C`/`colr`/`irot`/`imir`）と Exif/XMP ペイロードを解析する。10/12bit やプロファイル、行列係数など Pillow から取得できない情報の検証に使う。
 - `tests\make_testdata.py` は合成画像・合成 ICC・合成 EXIF（GPS を含む）・合成 XMP・8/16bit の TIFF/PNG/JPEG/BMP/GIF、RGBA PNG、8bit/16bit グレー、Orientation=6 の PNG を生成する。外部の著作物に依存しない。
-- 主な検証内容：既定設定、`quality=100` とロスレスの違い、16bit→10bit、ロスレス 8bit の完全一致と 16bit の 12bit 丸め note、グレースケール（AOM・4:0:0）、4:4:4/4:2:2/12bit、SVT 失敗時の AOM フォールバック、メタデータの保持/除去、ICC なし時の sRGB CICP、Orientation の `irot`/`imir`、壊れた EXIF のスキップ、16MiB 超 XMP のスキップ、RGBA のアルファ破棄、各入力形式、命名・中間ファイル削除・上書き・ロック時別名、INI/CLI の優先順位、複数入力・終了コード。
+- 主な検証内容：既定設定、`quality=100` とロスレスの違い、16bit→10bit、ロスレス 8bit の完全一致と 16bit の 12bit 丸め note、グレースケール（AOM・4:0:0）、4:4:4/4:2:2/12bit、4:4:4 既定と 4:2:0 指定時の AOM 直接選択、メタデータの保持/除去、ICC なし時の sRGB CICP、Orientation の `irot`/`imir`、壊れた EXIF のスキップ、16MiB 超 XMP のスキップ、RGBA のアルファ破棄、各入力形式、命名・中間ファイル削除・上書き・ロック時別名、INI/CLI の優先順位、複数入力・終了コード。

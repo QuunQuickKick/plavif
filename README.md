@@ -12,9 +12,9 @@
 
 - PhotoLab 9 の中間ファイル（`元名_DxO.tif`、`元名_openWith.tif`）を自動処理し、`元名_avif.avif` を生成して中間 TIFF を削除
 - 16bit 入力は既定で **10bit AVIF** に変換（8bit 入力は 8bit のまま）。`--depth 12` で 12bit も選択可能
-- 既定は 4:2:0・`quality=80`・`effort=6`（SVT-AV1）。`--subsampling 444`、`--encoder aom` などで調整可能
+- 既定は 4:4:4（PhotoLab の JPEG 出力と同じ）・`quality=80`・`effort=6`。4:4:4 は libaom、4:2:0 は SVT-AV1 が担当し、`--subsampling 420` などで調整可能
 - **ロスレス**（`--lossless` / `lossless=true`）は 4:4:4・identity 行列・量子化 0 でエンコード。8bit 入力は画素完全一致。16bit 入力は AV1 の上限である 12bit に丸められるため完全一致にはならない
-- エンコーダは **SVT-AV1**（高速、4:2:0 の 8/10bit 向け）と **libaom**（グレースケール・ロスレス・4:4:4/4:2:2/12bit、SVT 失敗時のフォールバック）を内蔵。`encoder=auto` で自動選択
+- エンコーダは **SVT-AV1**（高速、4:2:0 の 8/10bit 向け）と **libaom**（グレースケール・ロスレス・4:4:4/4:2:2/12bit、SVT 失敗時のフォールバック）を内蔵。`encoder=auto` は 4:2:0 8/10bit カラーだけ SVT-AV1 を選び、それ以外は最初から libaom を使う
 - グレースケール入力は libaom の 4:0:0（モノクロ）でエンコード
 - ICC プロファイル・EXIF（カメラ・レンズ・露出・撮影日時・GPS など）・XMP を保持。EXIF の Orientation は AVIF の `irot`/`imir` として常に反映（`--no-exif` でも保持）
 - ICC を埋め込まない場合は sRGB（BT.709 原色／sRGB 伝達特性／BT.601 行列・フルレンジ）としてタグ付け
@@ -41,7 +41,7 @@ GitHub の Releases から **`plavif-<version>-windows-x64.zip`** をダウン�
 ## コマンドライン例
 
 ```powershell
-# 既定設定でエンコード（photo.tif -> photo_avif.avif、SVT-AV1、quality 80、4:2:0）
+# 既定設定でエンコード（photo.tif -> photo_avif.avif、libaom、quality 80、4:4:4）
 .\dist\plavif.exe photo.tif
 
 # 16bit 入力を 10bit のまま高画質で（SVT-AV1、quality 85、effort 7）

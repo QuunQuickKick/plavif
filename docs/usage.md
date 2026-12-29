@@ -31,7 +31,7 @@ PNG で出力した場合も同様に処理できます（PNG の 16bit / 8bit �
 - AVIF は主要なブラウザ（Chrome / Edge / Firefox / Safari）で表示できます。
 - Windows のフォトアプリやエクスプローラーで表示するには、Microsoft Store の **AV1 Video Extension** が必要な場合があります。
 - AVIF を扱えないアプリでは開けません。PhotoLab への再取り込みや他アプリでの閲覧は、各アプリの AVIF 対応状況に依存します。
-- 4:2:0・8bit が最も互換性が高く、10bit 4:2:0 は HDR 用途で広く使われています。4:4:4・4:2:2・12bit は AV1 の High / Professional プロファイルになり、デコーダによっては非対応です。
+- 既定の 4:4:4 は PhotoLab の JPEG 出力と同じフルクロマで、色エッジが綺麗に残ります。一方、8bit 4:2:0 が最も互換性が高く、10bit 4:2:0 は HDR 用途で広く使われています。4:4:4・4:2:2・12bit は AV1 の High / Professional プロファイルになり、デコーダによっては非対応です。互換性を優先する場合は `--subsampling 420` を指定してください。
 - 本ツールは入力としての AVIF デコードには対応しません（AVIF → AVIF の再エンコードはできません）。
 
 ## コマンドラインでの使い方
@@ -50,7 +50,7 @@ plavif.exe [OPTIONS] INPUT [INPUT...]
 | `--lossless` | 画素ロスレス（4:4:4、identity 行列、量子化 0）。16bit 入力は 12bit に丸められる。`-q` と同時指定時は後勝ち |
 | `-e, --effort N` | エンコーダの努力量 1〜10（大きいほど低速・高圧縮、既定 6）。libavif の speed に `11 - N` として渡す |
 | `--encoder NAME` | AV1 エンコーダ: `auto`（既定）、`svt`（SVT-AV1）、`aom`（libaom） |
-| `--subsampling FMT` | クロマ形式: `420`（既定）、`422`、`444`、`400`（グレー入力のみ）、`auto` |
+| `--subsampling FMT` | クロマ形式: `444`（既定、PhotoLab の JPEG と同じ）、`420`、`422`、`400`（グレー入力のみ）、`auto` |
 | `--depth N` | 出力ビット深度: `auto`（既定: 8bit 入力→8、16bit 入力→10）、`8`、`10`、`12`。`--lossless` 時は無視される |
 | `-j, --threads N` | ワーカースレッド数。0 = 自動（既定）、1 = 単一スレッド |
 | `--no-exif` / `--no-icc` / `--no-xmp` | EXIF / ICC / XMP を埋め込まない |
@@ -76,7 +76,7 @@ plavif.exe [OPTIONS] INPUT [INPUT...]
 ### 実行例
 
 ```powershell
-# 既定設定（SVT-AV1、quality 80、4:2:0。8bit 入力は 8bit、16bit 入力は 10bit）
+# 既定設定（libaom、quality 80、4:4:4。8bit 入力は 8bit、16bit 入力は 10bit）
 plavif.exe photo.tif
 
 # 高画質・低速（quality 85、effort 7）

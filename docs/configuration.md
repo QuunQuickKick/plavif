@@ -13,8 +13,8 @@
 | `quality` | `80` | 0〜100。libavif の `quality` にそのまま渡す。100 は量子化 0 だが 4:2:0 のままなら画素ロスレスではない |
 | `lossless` | `false` | `true` で画素ロスレス（4:4:4、identity 行列、量子化 0）。16bit 入力は 12bit に丸められる。`true` のときは `quality` / `subsampling` / `depth` より優先 |
 | `effort` | `6` | 1〜10。大きいほど低速で高圧縮。libavif の `speed = 11 - effort` に変換（0 が最遅、10 が最速） |
-| `encoder` | `auto` | `auto` / `svt` / `aom`。`auto` はカラーの損失ありを SVT-AV1、グレースケールとロスレスを libaom でエンコードし、SVT-AV1 が失敗したら libaom にフォールバックして `note:` を出す |
-| `subsampling` | `420` | `420` / `422` / `444` / `400` / `auto`。`400` はグレースケール入力専用。グレースケール入力は常に 4:0:0。`lossless=true` では 4:4:4 固定。`auto` はカラーで 4:2:0 |
+| `encoder` | `auto` | `auto` / `svt` / `aom`。`auto` は 4:2:0 8/10bit のカラー損失ありだけ SVT-AV1 を選び、グレースケール・ロスレス・4:2:2/4:4:4・12bit は最初から libaom を使う。SVT-AV1 実行時だけ失敗時に libaom へフォールバックして `note:` を出す |
+| `subsampling` | `444` | `444` / `420` / `422` / `400` / `auto`。既定の 444 は PhotoLab の JPEG 出力と同じフルクロマ。`400` はグレースケール入力専用。グレースケール入力は常に 4:0:0。`lossless=true` では 4:4:4 固定。`auto` はカラーで 4:2:0 |
 | `depth` | `auto` | `auto` / `8` / `10` / `12`。`auto` は 8bit 入力→8bit、16bit 入力→10bit。`lossless=true` では無視され、8bit 入力→8bit、16bit 入力→12bit |
 | `threads` | `0` | ワーカースレッド数。0 = 自動（論理コア数）、1 = 単一スレッド、上限 256 |
 
@@ -57,11 +57,11 @@ quality=80
 lossless=false
 effort=6
 encoder=auto
-subsampling=420
+subsampling=444
 depth=auto
 ```
 
-8bit 入力は 8bit、16bit 入力は 10bit の 4:2:0 になり、互換性とサイズのバランスが取れます。色は SVT-AV1 で高速に処理されます。
+8bit 入力は 8bit、16bit 入力は 10bit の 4:4:4 になり、PhotoLab の JPEG 出力と同じフルクロマを保ちます。4:4:4 は libaom が処理します。4:2:0 でサイズと互換性を優先したい場合は `subsampling=420` を指定してください（SVT-AV1 の高速処理も利用されます）。
 
 ### 画質重視（時間をかけてよい場合）
 
@@ -70,7 +70,7 @@ quality=88
 lossless=false
 effort=8
 encoder=auto
-subsampling=420
+subsampling=444
 depth=auto
 ```
 
@@ -82,16 +82,16 @@ lossless=true
 
 libaom の 4:4:4・identity 行列でエンコードされます。8bit 入力は画素完全一致。16bit 入力は 12bit に丸められるため完全一致になりません（`note:` が出ます）。
 
-### グラフィック・スクリーンショット向け（4:4:4）
+### 互換性・サイズ重視（4:2:0）
 
 ```ini
-quality=85
-subsampling=444
-depth=8
+quality=80
+subsampling=420
+depth=auto
 encoder=auto
 ```
 
-色エッジの滲みを避けたい場合に。`subsampling=444` は 4:2:0 よりファイルが大きくなります。
+4:2:0 は 8bit で最も互換性が高く、SVT-AV1 による高速エンコードも使えます。4:4:4 よりファイルは小さくなりますが、色エッジの解像度は下がります。
 
 ## 圧縮サイズの目安
 
@@ -106,5 +106,5 @@ encoder=auto
 - **AVIF 入力のデコードは非対応**。入力は TIFF / PNG / JPEG / BMP / GIF（WIC が読める形式）。
 - **アニメーション AVIF・プログレッシブ AVIF** は非対応（静止画 1 枚のみ）。
 - ICC を保持した場合の CICP は原色・伝達特性 unspecified、行列係数 BT.601 です。HDR / PQ の ICC を一部ビューアで正しく表示できない可能性があります。
-- 本ビルドの SVT-AV1 は 4:2:0 の 8bit/10bit のみエンコードできます。4:2:2・4:4:4・12bit・ロスレスを SVT-AV1 で指定すると失敗しますが、`encoder=auto` では `note:` を出して libaom にフォールバックします。
+- 本ビルドの SVT-AV1 は 4:2:0 の 8bit/10bit のみエンコードできます。4:2:2・4:4:4・12bit・ロスレスを SVT-AV1 で明示すると失敗します。`encoder=auto` はそれらを最初から libaom で処理します。
 - 画像サイズは WIC の上限（65535×65535）およびピクセルバッファ 2GiB の上限に従います。

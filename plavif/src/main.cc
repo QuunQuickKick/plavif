@@ -115,7 +115,7 @@ void PrintHelp(Output* out) {
       L"                         16-bit input is stored at 12-bit, so it is not bit-exact.\r\n"
       L"  -e, --effort N         Encoder effort 1..10, higher = slower/smaller (default 6)\r\n"
       L"      --encoder NAME     AV1 encoder: auto (default), svt or aom\r\n"
-      L"      --subsampling FMT  Chroma format: 420 (default), 422, 444, 400 (grayscale\r\n"
+      L"      --subsampling FMT  Chroma format: 444 (default), 420, 422, 400 (grayscale\r\n"
       L"                         input only) or auto\r\n"
       L"      --depth N          Output depth: 8, 10, 12 or auto (default: 8 for 8-bit\r\n"
       L"                         input, 10 for 16-bit input)\r\n"
@@ -539,7 +539,7 @@ struct CliOverrides {
   bool has_encoder = false;
   pl::AvifEncoderChoice encoder = pl::AvifEncoderChoice::kAuto;
   bool has_subsampling = false;
-  pl::AvifSubsampling subsampling = pl::AvifSubsampling::k420;
+  pl::AvifSubsampling subsampling = pl::AvifSubsampling::k444;
   bool has_depth = false;
   int depth = 0;
   bool has_threads = false;

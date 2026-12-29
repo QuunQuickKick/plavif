@@ -430,14 +430,16 @@ bool EncodeAvif(const DecodedImage& img, const EncodeOptions& opt,
     }
   }
 
-  // Encoder selection. In auto mode, grayscale and lossless use libaom and
-  // color lossy images use SVT-AV1 with a libaom fallback.
+  // Encoder selection. SVT-AV1 only encodes 4:2:0 8/10-bit color. In auto
+  // mode everything else (grayscale, lossless, 4:2:2/4:4:4, 12-bit) uses
+  // libaom directly; SVT-AV1 retains a libaom fallback for its range.
   avifCodecChoice first = AVIF_CODEC_CHOICE_AOM;
   avifCodecChoice second = AVIF_CODEC_CHOICE_AUTO;
   bool allow_fallback = false;
   switch (opt.encoder) {
     case AvifEncoderChoice::kAuto:
-      if (mono || lossless) {
+      if (mono || lossless || format != AVIF_PIXEL_FORMAT_YUV420 ||
+          depth > 10) {
         first = AVIF_CODEC_CHOICE_AOM;
       } else {
         first = AVIF_CODEC_CHOICE_SVT;
