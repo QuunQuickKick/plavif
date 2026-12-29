@@ -5,9 +5,13 @@ components listed below. Their license texts are bundled with the binary
 distribution (`plavif-<version>-windows-x64.zip`, in `licenses/`) and are also
 present in the corresponding source directories / submodules.
 
-The plavif-specific code in this repository (including code shared with
-pljxl / pljpegli) is licensed under the BSD-3-Clause license,
-Copyright (c) 2026 QQK; see `LICENSE`. The components below remain under their
+The plavif-specific code in this repository is licensed under the BSD-3-Clause
+license, Copyright (c) 2026 QQK; see `LICENSE`. Generic helpers (text/path/file
+handling, console logging, progress window and WIC/metadata helpers) come from
+the separate **pltools common core** project, also BSD-3-Clause, Copyright (c)
+2026 QQK, vendored at a fixed commit under `common/pltools-common/` (see
+`common/pltools-common.pin.json`). Its license text is bundled as
+`licenses/LICENSE.pltools-common`. The components below remain under their
 own licenses; all of them are permissive and compatible with BSD-3-Clause.
 
 ## Components linked into the binaries
@@ -91,6 +95,7 @@ environment for generating synthetic test images and running the test-suite:
 `dist/licenses/` in `plavif-<version>-windows-x64.zip` contains:
 
 - `LICENSE.plavif` — BSD-3-Clause license of plavif's own code
+- `LICENSE.pltools-common` — BSD-3-Clause license of the pltools common core
 - `LICENSE.libavif` — BSD-2-Clause / BSD-3-Clause / IJG texts for libavif and
   its bundled parts
 - `LICENSE.SVT-AV1` — BSD-3-Clause Clear license of SVT-AV1
