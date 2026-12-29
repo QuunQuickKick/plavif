@@ -13,7 +13,7 @@
 #include <mutex>
 #include <thread>
 
-#include "exif.h"
+#include "pl/exif.h"
 
 namespace pl {
 namespace {
