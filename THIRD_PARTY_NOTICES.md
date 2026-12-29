@@ -8,7 +8,8 @@ present in the corresponding source directories / submodules.
 The plavif-specific code in this repository is licensed under the BSD-3-Clause
 license, Copyright (c) 2026 QQK; see `LICENSE`. Generic helpers (text/path/file
 handling, console logging, progress window and WIC/metadata helpers) come from
-the separate **pltools common core** project, also BSD-3-Clause, Copyright (c)
+the separate **pltools common core** project
+(https://github.com/QuunQuickKick/plcommon), also BSD-3-Clause, Copyright (c)
 2026 QQK, vendored at a fixed commit under `common/pltools-common/` (see
 `common/pltools-common.pin.json`). Its license text is bundled as
 `licenses/LICENSE.pltools-common`. The components below remain under their
