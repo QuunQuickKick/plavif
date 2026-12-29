@@ -402,15 +402,10 @@ bool EncodeAvif(const DecodedImage& img, const EncodeOptions& opt,
 
   // EXIF: img.exif is an APP1 payload ("Exif\0\0" + TIFF). libavif expects the
   // TIFF payload (it writes the HEIF 4-byte header offset itself).
-  if (opt.keep_exif && img.exif.size() > 6 &&
-      memcmp(img.exif.data(), "Exif\0\0", 6) == 0) {
-    const uint8_t* t = img.exif.data() + 6;
-    const size_t n = img.exif.size() - 6;
-    const bool tiff_ok =
-        n >= 8 &&
-        ((t[0] == 'I' && t[1] == 'I' && t[2] == 42 && t[3] == 0) ||
-         (t[0] == 'M' && t[1] == 'M' && t[2] == 0 && t[3] == 42));
-    if (tiff_ok) {
+  if (opt.keep_exif && !img.exif.empty()) {
+    if (pl::IsValidExifPayload(img.exif)) {
+      const uint8_t* t = img.exif.data() + 6;
+      const size_t n = img.exif.size() - 6;
       p.use_exif = true;
       p.exif_tiff.assign(t, t + n);
     } else if (warnings) {
