@@ -25,7 +25,7 @@
    - **出力ビット深度**:
      - `lossless=true` → 8bit 入力は 8bit、16bit 入力は 12bit（AV1 の最大）。16bit では `note:` を出す。
      - それ以外は `depth` 指定（8/10/12）、`auto` は 8bit 入力→8bit、16bit 入力→10bit。
-   - **クロマ形式**: グレースケールは常に 4:0:0。`lossless=true` のカラーは 4:4:4。それ以外は `subsampling`（既定 4:4:4、PhotoLab の JPEG 出力と同じ）。`400` をカラー入力に指定するとエラー。
+   - **クロマ形式**: グレースケールは常に 4:0:0。`lossless=true` のカラーは 4:4:4。それ以外は `subsampling`（既定 4:2:0、SVT-AV1 の高速処理と小さいサイズを優先。4:4:4 は PhotoLab の JPEG 出力と同じフルクロマ）。`400` をカラー入力に指定するとエラー。
    - **CICP**: ICC を埋め込む場合は原色・伝達特性 unspecified、行列係数 BT.601、フルレンジ（avifenc 既定と同じ）。ICC を埋め込まない場合は原色 BT.709、伝達特性 sRGB、行列係数 BT.601、フルレンジ。ロスレスのカラーは行列係数 identity、フルレンジ。
    - **画素変換**:
      - RGB: カラー RGB は、フルレンジ・BT.601（ロスレス時は identity）の RGB→YUV 変換を `src/rgb_to_yuv.cc` の自前実装で行う。libavif の内蔵変換と同じ式・丸めを使い、2 行単位のバンドを `threads` の範囲で並列処理する。4:4:4 / 4:2:2 / 4:2:0、8/16bit 入力、8/10/12bit 出力に対応し、対応外の条件では `avifImageRGBToYUV()` にフォールバックする。
