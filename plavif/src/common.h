@@ -45,7 +45,7 @@ struct EncodeOptions {
   // is still lossy when chroma subsampling is used.
   bool lossless = false;
   int quality = 80;  // 0..100
-  int effort = 6;    // 1..10, higher = slower/smaller
+  int effort = 5;    // 1..10, higher = slower/smaller
   AvifEncoderChoice encoder = AvifEncoderChoice::kAuto;
   AvifSubsampling subsampling = AvifSubsampling::k444;
   int depth = 0;    // 0 = auto (8-bit, or 10-bit for 16-bit input), else 8/10/12

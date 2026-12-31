@@ -147,7 +147,7 @@ void PrintHelp(Output* out) {
       L"                         --lossless for pixel-lossless output.\r\n"
       L"      --lossless         Pixel-lossless (4:4:4, identity matrix, quantizer 0).\r\n"
       L"                         16-bit input is stored at 12-bit, so it is not bit-exact.\r\n"
-      L"  -e, --effort N         Encoder effort 1..10, higher = slower/smaller (default 6)\r\n"
+      L"  -e, --effort N         Encoder effort 1..10, higher = slower/smaller (default 5)\r\n"
       L"      --encoder NAME     AV1 encoder: auto (default), svt or aom\r\n"
       L"      --subsampling FMT  Chroma format: 444 (default), 420, 422, 400 (grayscale\r\n"
       L"                         input only) or auto\r\n"
@@ -591,7 +591,7 @@ struct CliOverrides {
   Mode mode = Mode::kNone;  // last of -q / --lossless wins
   int quality = 80;
   bool has_effort = false;
-  int effort = 6;
+  int effort = 5;
   bool has_encoder = false;
   pl::AvifEncoderChoice encoder = pl::AvifEncoderChoice::kAuto;
   bool has_subsampling = false;

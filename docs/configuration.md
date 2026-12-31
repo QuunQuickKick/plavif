@@ -12,7 +12,7 @@
 |---|---|---|
 | `quality` | `80` | 0〜100。libavif の `quality` にそのまま渡す。100 は量子化 0 だが 4:2:0 のままなら画素ロスレスではない |
 | `lossless` | `false` | `true` で画素ロスレス（4:4:4、identity 行列、量子化 0）。16bit 入力は 12bit に丸められる。`true` のときは `quality` / `subsampling` / `depth` より優先 |
-| `effort` | `6` | 1〜10。大きいほど低速で高圧縮。libavif の `speed = 11 - effort` に変換（0 が最遅、10 が最速） |
+| `effort` | `5` | 1〜10。大きいほど低速で高圧縮。libavif の `speed = 11 - effort` に変換（0 が最遅、10 が最速）。既定の 5 は速度と圧縮率のバランスを優先した値 |
 | `encoder` | `auto` | `auto` / `svt` / `aom`。`auto` は 4:2:0 8/10bit のカラー損失ありだけ SVT-AV1 を選び、グレースケール・ロスレス・4:2:2/4:4:4・12bit は最初から libaom を使う。SVT-AV1 実行時だけ失敗時に libaom へフォールバックして `note:` を出す |
 | `subsampling` | `444` | `444` / `420` / `422` / `400` / `auto`。既定の 444 は PhotoLab の JPEG 出力と同じフルクロマ。`400` はグレースケール入力専用。グレースケール入力は常に 4:0:0。`lossless=true` では 4:4:4 固定。`auto` はカラーで 4:2:0 |
 | `depth` | `auto` | `auto` / `8` / `10` / `12`。`auto` は 8bit 入力→8bit、16bit 入力→10bit。`lossless=true` では無視され、8bit 入力→8bit、16bit 入力→12bit |
@@ -56,7 +56,7 @@ ICC を埋め込まない場合（`keep_icc=false`、ICC なし、ICC が不正�
 ```ini
 quality=80
 lossless=false
-effort=6
+effort=5
 encoder=auto
 subsampling=444
 depth=auto

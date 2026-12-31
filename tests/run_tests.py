@@ -221,10 +221,10 @@ def main():
     p = os.path.join(outdir, "photo_srgb_8_avif.avif")
     check(rc == 0 and os.path.exists(p), f"default: rc={rc} err={err!r}")
     check(f"plavif {version} | libavif 1.4.2" in out and
-          "quality 80 | effort 6 | encoder auto | subsampling 444 | depth auto | threads auto" in out and
+          "quality 80 | effort 5 | encoder auto | subsampling 444 | depth auto | threads auto" in out and
           "exif on | icc on | xmp on" in out,
           f"default header: {out.splitlines()[0] if out else ''!r}")
-    check("| quality 80 | effort 6 | encoder aom | subsampling 4:4:4 | depth 8-bit |" in out,
+    check("| quality 80 | effort 5 | encoder aom | subsampling 4:4:4 | depth 8-bit |" in out,
           f"default per-file log: {out!r}")
     check("ICC yes | EXIF yes | XMP yes" in out, f"default metadata log: {out!r}")
     info = ac.parse_avif(p)
@@ -365,7 +365,7 @@ def main():
     rc, out, err = run(["-o", outdir, "--lossless", "--subsampling", "420",
                         "--suffix", "_ll", data("photo_srgb_8.png")])
     p_ll = os.path.join(outdir, "photo_srgb_8_ll.avif")
-    check(rc == 0 and "| lossless | effort 6 | encoder aom | subsampling 4:4:4 | depth 8-bit |" in out,
+    check(rc == 0 and "| lossless | effort 5 | encoder aom | subsampling 4:4:4 | depth 8-bit |" in out,
           f"lossless: rc={rc} out={out!r}")
     info = ac.parse_avif(p_ll)
     av1c = one_prop(info, "av1C")
@@ -385,7 +385,7 @@ def main():
     p_ll16 = os.path.join(outdir, "photo_srgb_16_ll16.avif")
     check(rc == 0 and
           "16-bit input is stored at 12-bit in AVIF; lossless is not bit-exact" in out and
-          "| lossless | effort 6 | encoder aom | subsampling 4:4:4 | depth 12-bit |" in out,
+          "| lossless | effort 5 | encoder aom | subsampling 4:4:4 | depth 12-bit |" in out,
           f"lossless 16-bit: rc={rc} out={out!r}")
     info = ac.parse_avif(p_ll16)
     av1c = one_prop(info, "av1C")
@@ -420,7 +420,7 @@ def main():
     rc, out, err = run(["-o", outdir, "--lossless", "--suffix", "_g8ll",
                         data("gray_8.png")])
     pg8ll = os.path.join(outdir, "gray_8_g8ll.avif")
-    check(rc == 0 and "| lossless | effort 6 | encoder aom | subsampling 4:0:0 | depth 8-bit |" in out,
+    check(rc == 0 and "| lossless | effort 5 | encoder aom | subsampling 4:0:0 | depth 8-bit |" in out,
           f"gray 8 lossless: rc={rc} out={out!r}")
     dec = decode_rgb(pg8ll)
     check(np.array_equal(np.asarray(dec.convert("L")),
@@ -765,7 +765,7 @@ def main():
           f"missing config: rc={rc} err={err!r}")
     check(os.path.exists(INI), "plavif.ini missing from repository")
     ini_text = read_bytes(INI).decode("utf-8")
-    check("quality=80" in ini_text and "effort=6" in ini_text and
+    check("quality=80" in ini_text and "effort=5" in ini_text and
           "subsampling=444" in ini_text and "suffix=_avif" in ini_text,
           "plavif.ini defaults")
 
