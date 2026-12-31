@@ -28,7 +28,7 @@
    - **クロマ形式**: グレースケールは常に 4:0:0。`lossless=true` のカラーは 4:4:4。それ以外は `subsampling`（既定 4:4:4、PhotoLab の JPEG 出力と同じ）。`400` をカラー入力に指定するとエラー。
    - **CICP**: ICC を埋め込む場合は原色・伝達特性 unspecified、行列係数 BT.601、フルレンジ（avifenc 既定と同じ）。ICC を埋め込まない場合は原色 BT.709、伝達特性 sRGB、行列係数 BT.601、フルレンジ。ロスレスのカラーは行列係数 identity、フルレンジ。
    - **画素変換**:
-     - RGB: `avifImageCreate` → `avifRGBImageSetDefaults`（`format=AVIF_RGB_FORMAT_RGB`、入力深度 8 または 16、`rowBytes = width*3*bytes`）→ `avifImageRGBToYUV()`。libavif が深度変換（16→10/12bit など）と色変換を行う。
+     - RGB: カラー RGB は、フルレンジ・BT.601（ロスレス時は identity）の RGB→YUV 変換を `src/rgb_to_yuv.cc` の自前実装で行う。libavif の内蔵変換と同じ式・丸めを使い、2 行単位のバンドを `threads` の範囲で並列処理する。4:4:4 / 4:2:2 / 4:2:0、8/16bit 入力、8/10/12bit 出力に対応し、対応外の条件では `avifImageRGBToYUV()` にフォールバックする。
      - グレースケール: `avifImageAllocatePlanes(AVIF_PLANES_YUV)` で Y プレーンだけを確保し、8bit/16bit のグレー値を `round(src * ((1<<depth)-1) / src_max)` でスケーリングして直接充填する。`avifImageRGBToYUV` は使わない。
    - **メタデータ**:
      - **EXIF**: `img.exif` は `"Exif\0\0" + TIFF`。6 バイト目以降の TIFF 部を `avifImageSetMetadataExif()` に渡す（libavif が HEIF の 4 バイトオフセットを付けて格納する）。TIFF ヘッダ（`II*\0` / `MM\0*`）を事前検証し、不正なら `note:` を出してスキップ。それでも `AVIF_RESULT_INVALID_EXIF_PAYLOAD` になった場合は EXIF なしで 1 回再試行する。

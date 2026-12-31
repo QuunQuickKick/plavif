@@ -14,6 +14,7 @@
 #include <thread>
 
 #include "pl/exif.h"
+#include "rgb_to_yuv.h"
 
 namespace pl {
 namespace {
@@ -253,9 +254,27 @@ Attempt RunAttempt(const DecodedImage& img, const EncodeOptions& opt,
     }
   }
 
+  // Pixel conversion and encoder thread budget are shared by the parallel
+  // RGB->YUV converter and the AV1 encoder.
+  const int effort = std::clamp(opt.effort, 1, 10);
+  const int quality = p.lossless ? kMaxQuality
+                                 : std::clamp(opt.quality, kMinQuality, kMaxQuality);
+  int threads = opt.threads;
+  if (threads <= 0) {
+    const unsigned hw = std::thread::hardware_concurrency();
+    threads = hw > 0 ? (int)hw : 1;
+  }
+  threads = std::clamp(threads, 1, kMaxThreads);
+
   // Pixel conversion.
   if (p.mono) {
     if (!FillMonochromeY(img, p.depth, image.get(), &attempt.error)) {
+      attempt.result = AVIF_RESULT_UNKNOWN_ERROR;
+      return attempt;
+    }
+  } else if (IsParallelRgbToYuvSupported(image.get(), img)) {
+    if (!ConvertRgbToYuvParallel(img, image.get(), threads,
+                                 &attempt.error)) {
       attempt.result = AVIF_RESULT_UNKNOWN_ERROR;
       return attempt;
     }
@@ -273,16 +292,6 @@ Attempt RunAttempt(const DecodedImage& img, const EncodeOptions& opt,
       return attempt;
     }
   }
-
-  const int effort = std::clamp(opt.effort, 1, 10);
-  const int quality = p.lossless ? kMaxQuality
-                                 : std::clamp(opt.quality, kMinQuality, kMaxQuality);
-  int threads = opt.threads;
-  if (threads <= 0) {
-    const unsigned hw = std::thread::hardware_concurrency();
-    threads = hw > 0 ? (int)hw : 1;
-  }
-  threads = std::clamp(threads, 1, kMaxThreads);
 
   std::unique_ptr<avifEncoder, EncoderDeleter> encoder(avifEncoderCreate());
   if (!encoder) {

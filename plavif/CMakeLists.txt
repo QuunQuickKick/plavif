@@ -50,6 +50,7 @@ add_executable(plavif WIN32
   src/main.cc
   src/win_decode.cc
   src/encode.cc
+  src/rgb_to_yuv.cc
 )
 
 target_compile_definitions(plavif PRIVATE
