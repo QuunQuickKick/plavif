@@ -76,13 +76,14 @@
 |---|---|---|---|
 | libavif（同梱 libyuv サブセット含む） | v1.4.2 + main 修正（`32150627f2fa8dc3215e492c20d9e90836489cbe`、2026-12-30） | BSD-2-Clause（libyuv 部分 BSD-3-Clause） | ✓（`avif.lib`） |
 | SVT-AV1（`SvtAv1Enc`） | v4.3.1 + main 修正（`2b58f5bf1c63c14972979094cb7eed2f99f6a1ad`、2026-12-28） | BSD-3-Clause Clear ＋ AOM Patent License 1.0 | ✓（`SvtAv1Enc.lib`） |
-| fastfeat（SVT-AV1 同梱） | SVT-AV1 固定コミット同梱 | BSD-3-Clause（Edward Rosten / University of Cambridge） | ✓（`SvtAv1Enc` にリンク） |
+| fastfeat（SVT-AV1 同梱） | SVT-AV1 固定コミット同梱 | BSD-3-Clause（Edward Rosten / University of Cambridge） | ✓（`SvtAv1Enc` にリンク。`LICENSE.SVT-AV1-fastfeat` で同梱） |
 | x86.h（SVT-AV1 同梱 `third_party/aom/aom_ports`） | SVT-AV1 固定コミット同梱 | BSD-2-Clause ＋ AOM Patent License 1.0 | ✓（`common_dsp_rtcd.c` が include。`LICENSE.aom`／`PATENTS.aom` で同梱） |
 | libaom（エンコーダのみ） | v3.15.3 + main 修正（`1ac0eace3fe5dfe4ce32421573ac4c4cc528306c`、2026-12-21） | BSD-2-Clause ＋ AOM Patent License 1.0 | ✓（`aom.lib`） |
+| fastfeat（libaom 同梱） | libaom 固定コミット同梱 | BSD-3-Clause（Edward Rosten / University of Cambridge） | ✓（`aom.lib` にリンク。`LICENSE.aom-fastfeat` で同梱） |
 | x86inc.asm（libaom 同梱） | libaom 固定コミット同梱 | ISC（x264 project） | ✓（x86 アセンブリに使用） |
 | safestringlib（SVT-AV1 同梱） | SVT-AV1 固定コミット同梱 | MIT | –（MSVC では未コンパイル） |
 | Highway（libaom 同梱） | libaom 固定コミット同梱 | BSD-3-Clause | –（`CONFIG_HIGHWAY=0`） |
-| libwebm / libyuv / fastfeat（libaom 同梱） | libaom 固定コミット同梱 | BSD 系 | –（ライブラリには未リンク） |
+| libwebm / libyuv（libaom 同梱） | libaom 固定コミット同梱 | BSD 系 | –（ライブラリには未リンク） |
 | テスト用: Pillow / numpy / tifffile / imagecodecs | requirements.txt | 各ライセンス | –（配布物に含めない） |
 
 - `plavif.exe` は libavif（`avif.lib`）、SVT-AV1（`SvtAv1Enc.lib`）、libaom（`aom.lib`）、および Windows 標準の WIC／システム DLL のみに依存する。すべて x64・静的リンク（`/MT`）。
@@ -96,7 +97,7 @@
 - **Perl**: libaom の CMake が rtcd 生成に Perl を使う。Git for Windows 同梱の `usr\bin\perl.exe` を優先し、無ければ PATH 上の `perl` を使う。
 - 各プロジェクトは CMake + Ninja + MSVC で Release ビルドし、`CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded`（`/MT`）を統一する。SVT-AV1 は `BUILD_APPS=OFF`, `BUILD_TESTING=OFF`, `CMAKE_OUTPUT_DIRECTORY=build\svt\bin`、ヘッダは `build\svt\include\svt-av1\` にコピーして libavif の `Findsvt.cmake` に渡す。libaom は `CONFIG_AV1_ENCODER=1`, `CONFIG_AV1_DECODER=0`, tests/tools/docs/examples OFF、`ENABLE_NASM=ON`。libavif は静的ビルド（`BUILD_SHARED_LIBS=OFF`）で apps/tests/examples OFF、`AVIF_CODEC_SVT=SYSTEM`、`AVIF_CODEC_AOM=SYSTEM`（`AVIF_CODEC_AOM_ENCODE=ON`, `AVIF_CODEC_AOM_DECODE=OFF`）、`AVIF_LIBYUV=OFF`、その他の外部依存（zlib/libpng/libjpeg/libxml2/argparse）も OFF。`AVIF_LIBYUV=OFF` でも libavif 同梱の libyuv サブセットはコンパイルされる。
 - `plavif\trim_paths.cmake` を `CMAKE_PROJECT_INCLUDE` で SVT-AV1・libaom・libavif・plavif の全 configure に注入し、MSVC の `/d1trimfile:<リポジトリルート>` でビルド環境の絶対パスをバイナリから除去する（`PLAVIF_TRIM_ROOT` は build.ps1 が渡し、リポジトリにはハードコードしない）。
-- `build.ps1` は `dist\licenses\` に `LICENSE.plavif`、`LICENSE.pltools-common`、`LICENSE.libavif`、`LICENSE.SVT-AV1`、`PATENTS.SVT-AV1`、`LICENSE.SVT-AV1-fastfeat`、`LICENSE.aom`、`PATENTS.aom`、`LICENSE.aom-x86inc.txt`、`LICENSE.aom-highway` を同梱する。
+- `build.ps1` は `dist\licenses\` に `LICENSE.plavif`、`LICENSE.pltools-common`、`LICENSE.libavif`、`LICENSE.SVT-AV1`、`PATENTS.SVT-AV1`、`LICENSE.SVT-AV1-fastfeat`、`LICENSE.aom`、`PATENTS.aom`、`LICENSE.aom-fastfeat`、`LICENSE.aom-x86inc.txt`、`LICENSE.aom-highway` を同梱する。
 
 ## テスト
 

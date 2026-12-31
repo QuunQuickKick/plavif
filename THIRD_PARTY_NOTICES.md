@@ -24,6 +24,7 @@ own licenses; all of them are permissive and compatible with BSD-3-Clause.
 | **fastfeat** (bundled in SVT-AV1, `third_party/fastfeat`) | as shipped with SVT-AV1 commit `2b58f5bf` | BSD-3-Clause style (non-endorsement: University of Cambridge) | Copyright (c) 2006, 2008 Edward Rosten |
 | **x86.h** (bundled in SVT-AV1, `third_party/aom/aom_ports`) | as shipped with SVT-AV1 commit `2b58f5bf` | BSD-2-Clause **and** Alliance for Open Media Patent License 1.0 | Copyright (c) 2016, Alliance for Open Media |
 | **libaom** (encoder only) | `1ac0eace` (v3.15.3 + post-release fixes, 2026-12-21; upstream version 3.15.3) | BSD-2-Clause **and** Alliance for Open Media Patent License 1.0 | Copyright (c) 2016, Alliance for Open Media — https://aomedia.googlesource.com/aom |
+| **fastfeat** (bundled in libaom, `third_party/fastfeat`) | as shipped with libaom commit `1ac0eace` | BSD-3-Clause style (non-endorsement: University of Cambridge) | Copyright (c) 2006, 2008 Edward Rosten |
 | **x86inc.asm** (bundled in libaom, `third_party/x86inc`) | as shipped with libaom commit `1ac0eace` | ISC (permission to use, copy, modify, and/or distribute) | Copyright (C) 2005-2019 x264 project |
 
 Notes:
@@ -35,6 +36,10 @@ Notes:
   Its license is not part of SVT-AV1's top-level `LICENSE.md`, so the separate
   `third_party/fastfeat/LICENSE` is included as
   `licenses/LICENSE.SVT-AV1-fastfeat`.
+- **libaom** also compiles its own copy of `third_party/fastfeat` into
+  `aom.lib` (encoder). Its license is bundled separately as
+  `licenses/LICENSE.aom-fastfeat`; it is the same Edward Rosten license text
+  as SVT-AV1's copy (only whitespace differs).
 - **SVT-AV1**'s `third_party/safestringlib` (MIT) is only compiled when the C
   runtime lacks `strnlen_s`/`strncpy_s`/`strcpy_s`; the MSVC build uses the
   UCRT functions, so it is not linked.
@@ -68,8 +73,7 @@ Notes:
 - **SVT-AV1 apps / tests** (not built): svt-av1 app, GoogleTest,
   `third_party/safestringlib` (see above).
 - **libaom tools / tests / examples** (not built): `third_party/libwebm`,
-  `third_party/libyuv`, `third_party/fastfeat`, GoogleTest, and `aomdec` /
-  `aomenc`.
+  `third_party/libyuv`, GoogleTest, and `aomdec` / `aomenc`.
 - **Highway**: not linked by libaom in this configuration (see above).
 
 ## Build-only tools (not distributed)
@@ -85,7 +89,7 @@ Notes:
 `tests/requirements.txt` installs packages into a local Python virtual
 environment for generating synthetic test images and running the test-suite:
 
-- Pillow — HPND License (with AVIF support by Pillow 13)
+- Pillow — MIT-CMU License (with AVIF support by Pillow 13)
 - numpy — BSD-3-Clause (with 0BSD, MIT, Zlib and CC0-1.0 components)
 - tifffile — BSD-3-Clause
 - imagecodecs — BSD-3-Clause (its wheels bundle additional codecs under their
@@ -101,10 +105,11 @@ environment for generating synthetic test images and running the test-suite:
   its bundled parts
 - `LICENSE.SVT-AV1` — BSD-3-Clause Clear license of SVT-AV1
 - `PATENTS.SVT-AV1` — Alliance for Open Media Patent License 1.0
-- `LICENSE.SVT-AV1-fastfeat` — fastfeat license
+- `LICENSE.SVT-AV1-fastfeat` — fastfeat license (SVT-AV1 copy)
 - `LICENSE.aom` — BSD-2-Clause license of libaom (also covers SVT-AV1's
   `third_party/aom/aom_ports/x86.h`)
 - `PATENTS.aom` — Alliance for Open Media Patent License 1.0
+- `LICENSE.aom-fastfeat` — fastfeat license (libaom copy)
 - `LICENSE.aom-x86inc.txt` — ISC notice for x86inc.asm
 - `LICENSE.aom-highway` — BSD-3-Clause license text from libaom's bundled
   Highway sources (not linked in this build)

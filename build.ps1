@@ -331,7 +331,8 @@ Copy-RequiredFile (Join-Path $root 'THIRD_PARTY_NOTICES.md') $distDir 'THIRD_PAR
 Copy-Item $docsSrc (Join-Path $distDir 'docs') -Recurse -Force
 
 # License texts for the statically linked components. fastfeat is compiled into
-# SvtAv1Enc; x86inc is the NASM macro header used by libaom's x86 assembly.
+# both SvtAv1Enc and libaom; x86inc is the NASM macro header used by libaom's
+# x86 assembly.
 $licDir = Join-Path $distDir 'licenses'
 Copy-RequiredFile (Join-Path $root 'LICENSE') $licDir 'LICENSE.plavif'
 Copy-RequiredFile (Join-Path $root 'common\pltools-common\LICENSE') $licDir 'LICENSE.pltools-common'
@@ -341,6 +342,7 @@ Copy-RequiredFile (Join-Path $root 'SVT-AV1\PATENTS.md') $licDir 'PATENTS.SVT-AV
 Copy-RequiredFile (Join-Path $root 'SVT-AV1\third_party\fastfeat\LICENSE') $licDir 'LICENSE.SVT-AV1-fastfeat'
 Copy-RequiredFile (Join-Path $root 'aom\LICENSE') $licDir 'LICENSE.aom'
 Copy-RequiredFile (Join-Path $root 'aom\PATENTS') $licDir 'PATENTS.aom'
+Copy-RequiredFile (Join-Path $root 'aom\third_party\fastfeat\LICENSE') $licDir 'LICENSE.aom-fastfeat'
 $x86inc = Join-Path $root 'aom\third_party\x86inc\x86inc.asm'
 if (-not (Test-Path $x86inc)) { Fail "Missing file: $x86inc" }
 $notice = @(

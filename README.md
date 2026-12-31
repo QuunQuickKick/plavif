@@ -95,5 +95,5 @@ python -m venv .venv
 
 - 本プロジェクトのコードは **BSD-3-Clause**（Copyright (c) 2026 QQK）です。[LICENSE](LICENSE) を参照してください。
 - 共通コア（`common\pltools-common\`、[plcommon](https://github.com/QuunQuickKick/plcommon) の固定コミット取り込み）は BSD-3-Clause（Copyright (c) 2026 QQK）です。ライセンス全文は `dist\licenses\LICENSE.pltools-common` に同梱しています。
-- 同梱する依存ライブラリはそれぞれのライセンスのまま含まれます：libavif（BSD-2-Clause、同梱 libyuv 部分は BSD-3-Clause）、SVT-AV1（BSD-3-Clause Clear ＋ AOM Patent License 1.0）、fastfeat（BSD-3-Clause）、libaom（BSD-2-Clause ＋ AOM Patent License 1.0）、x86inc（ISC）。いずれも BSD-3-Clause と互換です。
+- 同梱する依存ライブラリはそれぞれのライセンスのまま含まれます：libavif（BSD-2-Clause、同梱 libyuv 部分は BSD-3-Clause）、SVT-AV1（BSD-3-Clause Clear ＋ AOM Patent License 1.0）、fastfeat（BSD-3-Clause、SVT-AV1 / libaom 同梱）、libaom（BSD-2-Clause ＋ AOM Patent License 1.0）、x86inc（ISC）。いずれも BSD-3-Clause と互換です。
 - ライセンス全文と著作権表示は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) および配布 zip の `licenses\` を参照してください。
