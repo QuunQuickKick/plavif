@@ -48,7 +48,7 @@ plavif.exe [OPTIONS] INPUT [INPUT...]
 |---|---|
 | `-q, --quality N` | 画質 0〜100（大きいほど高画質、既定 80）。100 は量子化 0 になるが、クロマサブサンプリングがあるため画素ロスレスではない。画素ロスレスは `--lossless` |
 | `--lossless` | 画素ロスレス（4:4:4、identity 行列、量子化 0）。16bit 入力は 12bit に丸められる。`-q` と同時指定時は後勝ち |
-| `-e, --effort N` | エンコーダの努力量 1〜10（大きいほど低速・高圧縮、既定 6）。libavif の speed に `11 - N` として渡す |
+| `-e, --effort N` | エンコーダの努力量 1〜10（大きいほど低速・高圧縮、既定 5）。libavif の speed に `11 - N` として渡す |
 | `--encoder NAME` | AV1 エンコーダ: `auto`（既定）、`svt`（SVT-AV1）、`aom`（libaom） |
 | `--subsampling FMT` | クロマ形式: `444`（既定、PhotoLab の JPEG と同じ）、`420`、`422`、`400`（グレー入力のみ）、`auto` |
 | `--depth N` | 出力ビット深度: `auto`（既定: 8bit 入力→8、16bit 入力→10）、`8`、`10`、`12`。`--lossless` 時は無視される |
