@@ -91,8 +91,10 @@ struct Config {
   bool quiet = false;
   bool verbose = false;
   // Number of input files processed concurrently. 0 = automatic, 1 = sequential.
-  int jobs = 1;
+  int jobs = 0;
 };
+
+constexpr size_t kMaxAutoJobs = 4;
 
 size_t ResolveJobCount(int configured, size_t input_count,
                        int configured_threads) {
@@ -104,8 +106,9 @@ size_t ResolveJobCount(int configured, size_t input_count,
     jobs = (size_t)configured;
   } else if (configured_threads > 0) {
     jobs = std::max<size_t>(1, cores / (size_t)configured_threads);
+    jobs = std::min(jobs, kMaxAutoJobs);
   } else {
-    jobs = cores;
+    jobs = std::min(cores, kMaxAutoJobs);
   }
   if (jobs > 256) jobs = 256;
   return std::min(jobs, input_count);
@@ -170,7 +173,7 @@ void PrintHelp(Output* out) {
       L"      --verbose          Print extra details\r\n"
       L"      --no-gui           Never show a message box on errors\r\n"
       L"      --no-progress      Do not show the progress bar (shown for 2+ inputs in a console)\r\n"
-      L"      --jobs N           Input files processed concurrently (0 = auto, default 1)\r\n"
+      L"      --jobs N           Input files processed concurrently (0 = auto, default 0)\r\n"
       L"  -h, --help             Show this help\r\n"
       L"      --version          Show version information\r\n"
       L"\r\n"

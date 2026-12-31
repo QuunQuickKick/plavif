@@ -785,7 +785,7 @@ def main():
     os.makedirs(par_seq)
     os.makedirs(par)
     par_inputs = [data("photo_srgb_8.png"), data("gray_8.png")]
-    rc, _, err = run(["--threads", "1", "-o", par_seq] + par_inputs)
+    rc, _, err = run(["--jobs", "1", "--threads", "1", "-o", par_seq] + par_inputs)
     check(rc == 0, f"parallel baseline exit {rc} {err}")
     rc, out, err = run(["--jobs", "4", "--threads", "1", "-o", par] + par_inputs)
     check(rc == 0 and sorted(os.listdir(par)) == [
