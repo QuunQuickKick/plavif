@@ -85,7 +85,7 @@ Notes:
 `tests/requirements.txt` installs packages into a local Python virtual
 environment for generating synthetic test images and running the test-suite:
 
-- Pillow — MIT-CMU License (with AVIF support by Pillow 13)
+- Pillow — HPND License (with AVIF support by Pillow 13)
 - numpy — BSD-3-Clause (with 0BSD, MIT, Zlib and CC0-1.0 components)
 - tifffile — BSD-3-Clause
 - imagecodecs — BSD-3-Clause (its wheels bundle additional codecs under their
@@ -115,7 +115,6 @@ The zip also includes `LICENSE` (project license) and this
 ## Trademarks
 
 DxO and PhotoLab are trademarks of DxO Labs. AV1, AVIF and AOMedia are
-trademarks or projects of the Alliance for Open Media. Google, libjxl and
-JPEG XL are trademarks or projects of Google LLC. Other names are trademarks
-of their respective owners. This is an unofficial project and is not
-affiliated with, sponsored by, or endorsed by any of these organizations.
+trademarks or projects of the Alliance for Open Media. Other names are
+trademarks of their respective owners. This is an unofficial project and is
+not affiliated with, sponsored by, or endorsed by any of these organizations.

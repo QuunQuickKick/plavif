@@ -62,6 +62,10 @@ python -m venv .venv
 - `README.md` の `**バージョン: X**`、`docs\build.md` の `現在のバージョン: **X**` を一致させます。手動で複数箇所を書き換えず、通常は `tools\release.ps1` を使ってください。
 - `build.ps1` は `tools\check-version.ps1` を通し、パッケージ後の `plavif.exe --version` が `plavif <version> ` で始まることも検証します。
 
+### バージョン履歴
+
+- `0.1.0` — 初期リリース。PhotoLab 9 中間ファイルの自動処理、TIFF / PNG / JPEG / BMP / GIF 入力、AVIF エンコード（既定 4:2:0・`quality=80`・`effort=5`、16bit 入力は 10bit、`--depth 12` 対応）、SVT-AV1 / libaom の自動選択、グレースケール 4:0:0、8bit ロスレス（4:4:4・identity 行列）、ICC / EXIF / XMP 保持、Orientation の `irot`/`imir` 反映、進捗表示、複数入力の並列処理（`jobs` / `--jobs`）、libavif v1.4.2・SVT-AV1 v4.3.1・libaom v3.15.3 以降の main 修正（固定コミット `32150627` / `2b58f5bf` / `1ac0eace`）を含む
+
 ### リリース手順
 
 ```powershell
