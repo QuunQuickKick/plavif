@@ -778,6 +778,39 @@ def main():
           sorted(os.listdir(multi)) == ["gray_8_avif.avif",
                                         "photo_srgb_8_avif.avif"],
           f"quiet multi: rc={rc} out={out!r} files={os.listdir(multi)}")
+    # Multiple inputs processed in parallel. Use one encoder thread per file
+    # so sequential and parallel outputs can be compared byte-for-byte.
+    par_seq = work("multi_par_seq")
+    par = work("multi_parallel")
+    os.makedirs(par_seq)
+    os.makedirs(par)
+    par_inputs = [data("photo_srgb_8.png"), data("gray_8.png")]
+    rc, _, err = run(["--threads", "1", "-o", par_seq] + par_inputs)
+    check(rc == 0, f"parallel baseline exit {rc} {err}")
+    rc, out, err = run(["--jobs", "4", "--threads", "1", "-o", par] + par_inputs)
+    check(rc == 0 and sorted(os.listdir(par)) == [
+        "gray_8_avif.avif", "photo_srgb_8_avif.avif"
+    ], f"parallel multi: rc={rc} err={err!r} files={os.listdir(par)}")
+    for name in ("gray_8_avif.avif", "photo_srgb_8_avif.avif"):
+        check(read_bytes(os.path.join(par, name)) ==
+              read_bytes(os.path.join(par_seq, name)),
+              f"parallel output differs from sequential: {name}")
+
+    # Parallel jobs must still allocate unique names for colliding outputs.
+    dupdir = work("multi_parallel_dup")
+    os.makedirs(dupdir)
+    dup_png = os.path.join(dupdir, "same_stem.png")
+    dup_tif = os.path.join(dupdir, "same_stem.tif")
+    shutil.copyfile(data("photo_srgb_8.png"), dup_png)
+    shutil.copyfile(data("photo_srgb_8.tif"), dup_tif)
+    dupe_out = work("multi_parallel_dup_out")
+    os.makedirs(dupe_out)
+    rc, _, err = run(["--jobs", "4", "--threads", "1", "-o", dupe_out,
+                      "--suffix", "", dup_png, dup_tif])
+    check(rc == 0 and sorted(os.listdir(dupe_out)) == [
+        "same_stem-1.avif", "same_stem.avif"
+    ], f"parallel duplicate-name: rc={rc} err={err!r} files={os.listdir(dupe_out)}")
+
     rc, out, err = run(["-o", multi, "--verbose", data("photo_srgb_8.png"),
                         work("missing-one.tif")])
     check(rc == 1 and "file not found" in err and

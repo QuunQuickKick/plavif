@@ -63,6 +63,7 @@ plavif.exe [OPTIONS] INPUT [INPUT...]
 | `--quiet` / `--verbose` | 出力を抑える / 詳細を表示する |
 | `--no-gui` | エラー時にメッセージボックスを出さない |
 | `--no-progress` | 進捗表示を無効にする |
+| `--jobs N` | 同時に処理する入力ファイル数（既定 `1`、`0` = 自動） |
 | `-h, --help` / `--version` | ヘルプ / バージョン表示 |
 
 ### 終了コード
