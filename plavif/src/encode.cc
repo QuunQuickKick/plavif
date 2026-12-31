@@ -124,34 +124,55 @@ bool FillMonochromeY(const DecodedImage& img, int depth, avifImage* image,
     return false;
   }
   const bool src16 = img.is_16bit;
-  const uint32_t src_max = src16 ? 65535u : 255u;
   const uint32_t dst_max = (1u << depth) - 1u;
   const size_t src_row = (size_t)img.width * (src16 ? 2 : 1);
   const uint32_t dst_row = image->yuvRowBytes[AVIF_CHAN_Y];
   const bool dst16 = depth > 8;
-  for (uint32_t y = 0; y < img.height; ++y) {
-    const uint8_t* s = img.pixels.data() + (size_t)y * src_row;
-    uint8_t* d = image->yuvPlanes[AVIF_CHAN_Y] + (size_t)y * dst_row;
-    if (src16) {
-      const uint16_t* s16 = reinterpret_cast<const uint16_t*>(s);
+
+  if (!src16 && !dst16) {
+    // 8-bit source, 8-bit output: values are already in range.
+    for (uint32_t y = 0; y < img.height; ++y) {
+      const uint8_t* s = img.pixels.data() + (size_t)y * src_row;
+      uint8_t* d = image->yuvPlanes[AVIF_CHAN_Y] + (size_t)y * dst_row;
+      memcpy(d, s, img.width);
+    }
+    return true;
+  }
+  if (!src16) {
+    // 8-bit source, >8-bit output: a 256-entry table avoids a division per pixel.
+    uint16_t lut[256];
+    for (uint32_t i = 0; i < 256; ++i) {
+      lut[i] = (uint16_t)((i * dst_max + 127u) / 255u);
+    }
+    for (uint32_t y = 0; y < img.height; ++y) {
+      const uint8_t* s = img.pixels.data() + (size_t)y * src_row;
+      uint8_t* d = image->yuvPlanes[AVIF_CHAN_Y] + (size_t)y * dst_row;
+      uint16_t* d16 = reinterpret_cast<uint16_t*>(d);
+      for (uint32_t x = 0; x < img.width; ++x) d16[x] = lut[s[x]];
+    }
+    return true;
+  }
+
+  // 16-bit source. Keep the divide by the constant 65535 so the compiler can
+  // use its reciprocal multiply; branch on the destination width outside the
+  // row loop.
+  if (dst16) {
+    for (uint32_t y = 0; y < img.height; ++y) {
+      const uint16_t* s16 = reinterpret_cast<const uint16_t*>(
+          img.pixels.data() + (size_t)y * src_row);
+      uint16_t* d16 = reinterpret_cast<uint16_t*>(
+          image->yuvPlanes[AVIF_CHAN_Y] + (size_t)y * dst_row);
       for (uint32_t x = 0; x < img.width; ++x) {
-        const uint32_t v =
-            (uint32_t)(((uint64_t)s16[x] * dst_max + src_max / 2) / src_max);
-        if (dst16) {
-          reinterpret_cast<uint16_t*>(d)[x] = (uint16_t)v;
-        } else {
-          d[x] = (uint8_t)v;
-        }
+        d16[x] = (uint16_t)(((uint64_t)s16[x] * dst_max + 32767u) / 65535u);
       }
-    } else {
+    }
+  } else {
+    for (uint32_t y = 0; y < img.height; ++y) {
+      const uint16_t* s16 = reinterpret_cast<const uint16_t*>(
+          img.pixels.data() + (size_t)y * src_row);
+      uint8_t* d = image->yuvPlanes[AVIF_CHAN_Y] + (size_t)y * dst_row;
       for (uint32_t x = 0; x < img.width; ++x) {
-        const uint32_t v =
-            (uint32_t)(((uint64_t)s[x] * dst_max + src_max / 2) / src_max);
-        if (dst16) {
-          reinterpret_cast<uint16_t*>(d)[x] = (uint16_t)v;
-        } else {
-          d[x] = (uint8_t)v;
-        }
+        d[x] = (uint8_t)(((uint64_t)s16[x] * dst_max + 32767u) / 65535u);
       }
     }
   }
