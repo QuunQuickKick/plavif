@@ -162,6 +162,9 @@ bool IsParallelRgbToYuvSupported(const avifImage* image,
   if (!image || img.channels != 3 || img.pixels.empty()) return false;
   if (img.width == 0 || img.height == 0) return false;
   if (image->width != img.width || image->height != img.height) return false;
+  const size_t expected_bytes =
+      (size_t)img.width * 3u * (img.is_16bit ? 2u : 1u) * img.height;
+  if (img.pixels.size() < expected_bytes) return false;
   if (image->yuvRange != AVIF_RANGE_FULL) return false;
   if (image->depth != 8 && image->depth != 10 && image->depth != 12) {
     return false;
@@ -191,6 +194,13 @@ bool ConvertRgbToYuvParallel(const DecodedImage& img, avifImage* image,
   const avifResult alloc = avifImageAllocatePlanes(image, AVIF_PLANES_YUV);
   if (alloc != AVIF_RESULT_OK) {
     if (err) *err = "avifImageAllocatePlanes failed";
+    return false;
+  }
+  if (!image->yuvPlanes[AVIF_CHAN_Y] || !image->yuvPlanes[AVIF_CHAN_U] ||
+      !image->yuvPlanes[AVIF_CHAN_V] || image->yuvRowBytes[AVIF_CHAN_Y] == 0 ||
+      image->yuvRowBytes[AVIF_CHAN_U] == 0 ||
+      image->yuvRowBytes[AVIF_CHAN_V] == 0) {
+    if (err) *err = "invalid YUV plane allocation";
     return false;
   }
   ConvertParams p;
