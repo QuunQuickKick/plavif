@@ -74,15 +74,15 @@
 
 | コンポーネント | バージョン（固定） | ライセンス | `plavif.exe` |
 |---|---|---|---|
-| libavif（同梱 libyuv サブセット含む） | v1.4.2（`c5240fc7`） | BSD-2-Clause（libyuv 部分 BSD-3-Clause） | ✓（`avif.lib`） |
-| SVT-AV1（`SvtAv1Enc`） | v4.3.1（`462771f8`） | BSD-3-Clause Clear ＋ AOM Patent License 1.0 | ✓（`SvtAv1Enc.lib`） |
-| fastfeat（SVT-AV1 同梱） | v4.3.1 同梱 | BSD-3-Clause（Edward Rosten / University of Cambridge） | ✓（`SvtAv1Enc` にリンク） |
-| x86.h（SVT-AV1 同梱 `third_party/aom/aom_ports`） | v4.3.1 同梱 | BSD-2-Clause ＋ AOM Patent License 1.0 | ✓（`common_dsp_rtcd.c` が include。`LICENSE.aom`／`PATENTS.aom` で同梱） |
-| libaom（エンコーダのみ） | v3.15.3（`b141d9c4`） | BSD-2-Clause ＋ AOM Patent License 1.0 | ✓（`aom.lib`） |
-| x86inc.asm（libaom 同梱） | v3.15.3 同梱 | ISC（x264 project） | ✓（x86 アセンブリに使用） |
-| safestringlib（SVT-AV1 同梱） | v4.3.1 同梱 | MIT | –（MSVC では未コンパイル） |
-| Highway（libaom 同梱） | v3.15.3 同梱 | BSD-3-Clause | –（`CONFIG_HIGHWAY=0`） |
-| libwebm / libyuv / fastfeat（libaom 同梱） | v3.15.3 同梱 | BSD 系 | –（ライブラリには未リンク） |
+| libavif（同梱 libyuv サブセット含む） | v1.4.2 + main 修正（`32150627f2fa8dc3215e492c20d9e90836489cbe`、2026-12-30） | BSD-2-Clause（libyuv 部分 BSD-3-Clause） | ✓（`avif.lib`） |
+| SVT-AV1（`SvtAv1Enc`） | v4.3.1 + main 修正（`2b58f5bf1c63c14972979094cb7eed2f99f6a1ad`、2026-12-28） | BSD-3-Clause Clear ＋ AOM Patent License 1.0 | ✓（`SvtAv1Enc.lib`） |
+| fastfeat（SVT-AV1 同梱） | SVT-AV1 固定コミット同梱 | BSD-3-Clause（Edward Rosten / University of Cambridge） | ✓（`SvtAv1Enc` にリンク） |
+| x86.h（SVT-AV1 同梱 `third_party/aom/aom_ports`） | SVT-AV1 固定コミット同梱 | BSD-2-Clause ＋ AOM Patent License 1.0 | ✓（`common_dsp_rtcd.c` が include。`LICENSE.aom`／`PATENTS.aom` で同梱） |
+| libaom（エンコーダのみ） | v3.15.3 + main 修正（`1ac0eace3fe5dfe4ce32421573ac4c4cc528306c`、2026-12-21） | BSD-2-Clause ＋ AOM Patent License 1.0 | ✓（`aom.lib`） |
+| x86inc.asm（libaom 同梱） | libaom 固定コミット同梱 | ISC（x264 project） | ✓（x86 アセンブリに使用） |
+| safestringlib（SVT-AV1 同梱） | SVT-AV1 固定コミット同梱 | MIT | –（MSVC では未コンパイル） |
+| Highway（libaom 同梱） | libaom 固定コミット同梱 | BSD-3-Clause | –（`CONFIG_HIGHWAY=0`） |
+| libwebm / libyuv / fastfeat（libaom 同梱） | libaom 固定コミット同梱 | BSD 系 | –（ライブラリには未リンク） |
 | テスト用: Pillow / numpy / tifffile / imagecodecs | requirements.txt | 各ライセンス | –（配布物に含めない） |
 
 - `plavif.exe` は libavif（`avif.lib`）、SVT-AV1（`SvtAv1Enc.lib`）、libaom（`aom.lib`）、および Windows 標準の WIC／システム DLL のみに依存する。すべて x64・静的リンク（`/MT`）。
@@ -91,16 +91,16 @@
 
 ## ビルドの仕組み
 
-- サブモジュール：`libavif`（v1.4.2）、`SVT-AV1`（v4.3.1）、`aom`（v3.15.3）をタグ／コミット固定。`build.ps1` は不足分だけ `git submodule update --init --depth 1` で取得する（浅い取得に失敗したら通常取得にフォールバック）。
+- サブモジュール：`libavif`（`32150627`、v1.4.2 + main 修正）、`SVT-AV1`（`2b58f5bf`、v4.3.1 + main 修正）、`aom`（`1ac0eace`、v3.15.3 + main 修正）を固定コミットで参照。`build.ps1` は不足分だけ `git submodule update --init --depth 1` で取得する（浅い取得に失敗したら通常取得にフォールバック）。
 - **NASM**: `build.ps1` が固定バージョン 2.16.03 の win64 zip を `deps\nasm` にダウンロードし、SHA-256（`3EE47822…26E6`）を検証して展開する。SVT-AV1 と libaom の x86 SIMD アセンブリに使用。
 - **Perl**: libaom の CMake が rtcd 生成に Perl を使う。Git for Windows 同梱の `usr\bin\perl.exe` を優先し、無ければ PATH 上の `perl` を使う。
 - 各プロジェクトは CMake + Ninja + MSVC で Release ビルドし、`CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded`（`/MT`）を統一する。SVT-AV1 は `BUILD_APPS=OFF`, `BUILD_TESTING=OFF`, `CMAKE_OUTPUT_DIRECTORY=build\svt\bin`、ヘッダは `build\svt\include\svt-av1\` にコピーして libavif の `Findsvt.cmake` に渡す。libaom は `CONFIG_AV1_ENCODER=1`, `CONFIG_AV1_DECODER=0`, tests/tools/docs/examples OFF、`ENABLE_NASM=ON`。libavif は静的ビルド（`BUILD_SHARED_LIBS=OFF`）で apps/tests/examples OFF、`AVIF_CODEC_SVT=SYSTEM`、`AVIF_CODEC_AOM=SYSTEM`（`AVIF_CODEC_AOM_ENCODE=ON`, `AVIF_CODEC_AOM_DECODE=OFF`）、`AVIF_LIBYUV=OFF`、その他の外部依存（zlib/libpng/libjpeg/libxml2/argparse）も OFF。`AVIF_LIBYUV=OFF` でも libavif 同梱の libyuv サブセットはコンパイルされる。
 - `plavif\trim_paths.cmake` を `CMAKE_PROJECT_INCLUDE` で SVT-AV1・libaom・libavif・plavif の全 configure に注入し、MSVC の `/d1trimfile:<リポジトリルート>` でビルド環境の絶対パスをバイナリから除去する（`PLAVIF_TRIM_ROOT` は build.ps1 が渡し、リポジトリにはハードコードしない）。
-- `build.ps1` は `dist\licenses\` に `LICENSE.plavif`、`LICENSE.libavif`、`LICENSE.SVT-AV1`、`PATENTS.SVT-AV1`、`LICENSE.SVT-AV1-fastfeat`、`LICENSE.aom`、`PATENTS.aom`、`LICENSE.aom-x86inc.txt`、`LICENSE.aom-highway` を同梱する。
+- `build.ps1` は `dist\licenses\` に `LICENSE.plavif`、`LICENSE.pltools-common`、`LICENSE.libavif`、`LICENSE.SVT-AV1`、`PATENTS.SVT-AV1`、`LICENSE.SVT-AV1-fastfeat`、`LICENSE.aom`、`PATENTS.aom`、`LICENSE.aom-x86inc.txt`、`LICENSE.aom-highway` を同梱する。
 
 ## テスト
 
 - `tests\run_tests.py` は E2E テスト（Pillow 13 の AVIF デコード、numpy での画素比較、`tests\avif_check.py` の簡易 ISOBMFF パーサでのコンテナ検証）。
 - `tests\avif_check.py` は `ftyp`、`meta`/`iinf`/`iloc`/`pitm`/`iprp`、アイテム（`av01`/`Exif`/`mime`）、プロパティ（`ispe`/`pixi`/`av1C`/`colr`/`irot`/`imir`）と Exif/XMP ペイロードを解析する。10/12bit やプロファイル、行列係数など Pillow から取得できない情報の検証に使う。
 - `tests\make_testdata.py` は合成画像・合成 ICC・合成 EXIF（GPS を含む）・合成 XMP・8/16bit の TIFF/PNG/JPEG/BMP/GIF、RGBA PNG、8bit/16bit グレー、Orientation=6 の PNG を生成する。外部の著作物に依存しない。
-- 主な検証内容：既定設定、`quality=100` とロスレスの違い、16bit→10bit、ロスレス 8bit の完全一致と 16bit の 12bit 丸め note、グレースケール（AOM・4:0:0）、4:4:4/4:2:2/12bit、4:4:4 既定と 4:2:0 指定時の AOM 直接選択、メタデータの保持/除去、ICC なし時の sRGB CICP、Orientation の `irot`/`imir`、壊れた EXIF のスキップ、16MiB 超 XMP のスキップ、RGBA のアルファ破棄、各入力形式、命名・中間ファイル削除・上書き・ロック時別名、INI/CLI の優先順位、複数入力・終了コード。
+- 主な検証内容：既定設定、`quality=100` とロスレスの違い、16bit→10bit、ロスレス 8bit の完全一致と 16bit の 12bit 丸め note、グレースケール（AOM・4:0:0）、4:4:4/4:2:2/12bit、既定 4:2:0（SVT-AV1）と 4:4:4 指定時の libaom 直接選択、メタデータの保持/除去、ICC なし時の sRGB CICP、Orientation の `irot`/`imir`、壊れた EXIF のスキップ、16MiB 超 XMP のスキップ、RGBA のアルファ破棄、各入力形式、命名・中間ファイル削除・上書き・ロック時別名、INI/CLI の優先順位、複数入力・終了コード。

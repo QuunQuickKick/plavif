@@ -19,12 +19,12 @@ own licenses; all of them are permissive and compatible with BSD-3-Clause.
 
 | Component | Revision | License | Copyright / project |
 |---|---|---|---|
-| **libavif** | `c5240fc7` (v1.4.2) | BSD-2-Clause; bundled libyuv subset under BSD-3-Clause; `src/obu.c` under BSD-2-Clause (VideoLAN / dav1d authors) | Copyright 2019 Joe Drago and contributors — https://github.com/AOMediaCodec/libavif |
-| **SVT-AV1** (`SvtAv1Enc`) | `462771f8` (v4.3.1) | BSD-3-Clause Clear (no express patent grant) **and** Alliance for Open Media Patent License 1.0 | Copyright (c) 2021, Alliance for Open Media; Intel Corporation and contributors — https://gitlab.com/AOMediaCodec/SVT-AV1 |
-| **fastfeat** (bundled in SVT-AV1, `third_party/fastfeat`) | as shipped with SVT-AV1 v4.3.1 | BSD-3-Clause style (non-endorsement: University of Cambridge) | Copyright (c) 2006, 2008 Edward Rosten |
-| **x86.h** (bundled in SVT-AV1, `third_party/aom/aom_ports`) | as shipped with SVT-AV1 v4.3.1 | BSD-2-Clause **and** Alliance for Open Media Patent License 1.0 | Copyright (c) 2016, Alliance for Open Media |
-| **libaom** (encoder only) | `b141d9c4` (v3.15.3) | BSD-2-Clause **and** Alliance for Open Media Patent License 1.0 | Copyright (c) 2016, Alliance for Open Media — https://aomedia.googlesource.com/aom |
-| **x86inc.asm** (bundled in libaom, `third_party/x86inc`) | as shipped with libaom v3.15.3 | ISC (permission to use, copy, modify, and/or distribute) | Copyright (C) 2005-2019 x264 project |
+| **libavif** | `32150627` (v1.4.2 + post-release fixes, 2026-12-30; upstream version string 1.4.2) | BSD-2-Clause; bundled libyuv subset under BSD-3-Clause; `src/obu.c` under BSD-2-Clause (VideoLAN / dav1d authors) | Copyright 2019 Joe Drago and contributors — https://github.com/AOMediaCodec/libavif |
+| **SVT-AV1** (`SvtAv1Enc`) | `2b58f5bf` (v4.3.1 + post-release fixes, 2026-12-28; upstream version 4.3.1) | BSD-3-Clause Clear (no express patent grant) **and** Alliance for Open Media Patent License 1.0 | Copyright (c) 2021, Alliance for Open Media; Intel Corporation and contributors — https://gitlab.com/AOMediaCodec/SVT-AV1 |
+| **fastfeat** (bundled in SVT-AV1, `third_party/fastfeat`) | as shipped with SVT-AV1 commit `2b58f5bf` | BSD-3-Clause style (non-endorsement: University of Cambridge) | Copyright (c) 2006, 2008 Edward Rosten |
+| **x86.h** (bundled in SVT-AV1, `third_party/aom/aom_ports`) | as shipped with SVT-AV1 commit `2b58f5bf` | BSD-2-Clause **and** Alliance for Open Media Patent License 1.0 | Copyright (c) 2016, Alliance for Open Media |
+| **libaom** (encoder only) | `1ac0eace` (v3.15.3 + post-release fixes, 2026-12-21; upstream version 3.15.3) | BSD-2-Clause **and** Alliance for Open Media Patent License 1.0 | Copyright (c) 2016, Alliance for Open Media — https://aomedia.googlesource.com/aom |
+| **x86inc.asm** (bundled in libaom, `third_party/x86inc`) | as shipped with libaom commit `1ac0eace` | ISC (permission to use, copy, modify, and/or distribute) | Copyright (C) 2005-2019 x264 project |
 
 Notes:
 

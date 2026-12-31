@@ -16,7 +16,7 @@
 - **ロスレス**（`--lossless` / `lossless=true`）は 4:4:4・identity 行列・量子化 0 でエンコード。8bit 入力は画素完全一致。16bit 入力は AV1 の上限である 12bit に丸められるため完全一致にはならない
 - エンコーダは **SVT-AV1**（高速、4:2:0 の 8/10bit 向け）と **libaom**（グレースケール・ロスレス・4:4:4/4:2:2/12bit、SVT 失敗時のフォールバック）を内蔵。`encoder=auto` は 4:2:0 8/10bit カラーだけ SVT-AV1 を選び、それ以外は最初から libaom を使う
 - グレースケール入力は libaom の 4:0:0（モノクロ）でエンコード
-- ICC プロファイル・EXIF（カメラ・レンズ・露出・撮影日時・GPS など）・XMP を保持。EXIF の Orientation は AVIF の `irot`/`imir` として常に反映（`--no-exif` でも保持）
+- ICC プロファイル・EXIF（カメラ・レンズ・露出・撮影日時・GPS など）・XMP を保持。EXIF の Orientation は AVIF の `irot`/`imir` として常に反映（`--no-exif` でも保持）。IPTC（IIM）は AVIF の標準メタデータとして保持できないため、検出時に `note:` を出してスキップします
 - ICC を埋め込まない場合は sRGB（BT.709 原色／sRGB 伝達特性／BT.601 行列・フルレンジ）としてタグ付け
 - アルファチャンネルは v1 では非対応（透過は破棄）
 - 進捗表示: ターミナルでは複数ファイル処理時に簡単な進捗バー、PhotoLab から起動された場合（コンソールなし）は小さな進捗ウィンドウを表示（`--no-progress` / `progress=false` で無効）
@@ -88,11 +88,12 @@ python -m venv .venv
 
 - 必要なもの: Windows 10/11 x64、Visual Studio 2022 Build Tools（C++ x64、CMake、Ninja）、Git（Perl 同梱の Git for Windows を推奨）、PowerShell 5.1+、テスト用に Python 3
 - NASM は `build.ps1` が固定バージョンを `deps\nasm` にダウンロードして SHA-256 を検証します
-- `libavif` / `SVT-AV1` / `aom` はサブモジュールとしてタグ固定で参照し、リポジトリにソースは含めません
+- `libavif` / `SVT-AV1` / `aom` はサブモジュールとして commit 固定で参照します（現在は v1.4.2 / v4.3.1 / v3.15.3 以降の main 修正を含む固定コミット。詳細は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)）。リポジトリにソースは含めません
 - クリーンビルドは `-Clean`、テスト省略は `-SkipTests`。バージョンは `VERSION` ファイルで管理し、更新は `tools\release.ps1` で行います（[docs/build.md](docs/build.md) 参照）
 
 ## ライセンス
 
 - 本プロジェクトのコードは **BSD-3-Clause**（Copyright (c) 2026 QQK）です。[LICENSE](LICENSE) を参照してください。
+- 共通コア（`common\pltools-common\`、[plcommon](https://github.com/QuunQuickKick/plcommon) の固定コミット取り込み）は BSD-3-Clause（Copyright (c) 2026 QQK）です。ライセンス全文は `dist\licenses\LICENSE.pltools-common` に同梱しています。
 - 同梱する依存ライブラリはそれぞれのライセンスのまま含まれます：libavif（BSD-2-Clause、同梱 libyuv 部分は BSD-3-Clause）、SVT-AV1（BSD-3-Clause Clear ＋ AOM Patent License 1.0）、fastfeat（BSD-3-Clause）、libaom（BSD-2-Clause ＋ AOM Patent License 1.0）、x86inc（ISC）。いずれも BSD-3-Clause と互換です。
 - ライセンス全文と著作権表示は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) および配布 zip の `licenses\` を参照してください。

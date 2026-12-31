@@ -23,6 +23,7 @@ PNG で出力した場合も同様に処理できます（PNG の 16bit / 8bit �
 - **`lossless=true`（`--lossless`）でも 16bit 入力は 12bit に丸められる**ため、完全なビット一致にはなりません。8bit 入力のロスレスは画素完全一致です。
 - EXIF の Orientation は AVIF の `irot`/`imir` として書き込まれます。`--no-exif` でも向き情報は保持されます。
 - ICC プロファイルを埋め込まない場合（`--no-icc` や元画像に ICC がない場合）は sRGB としてタグ付けされます。
+- **IPTC（IIM）は保持しません**。JPEG の APP13 Photoshop IRB、TIFF タグ 34377・33723、PNG の `Raw profile type iptc` から検出した場合は `note:` を出してスキップします（XMP にミラーされた情報は XMP として保持されます）。
 - グレースケール入力は libaom のモノクロ AVIF（4:0:0）でエンコードされます。`encoder=svt` を明示するとエラーになります。
 - PhotoLab のバージョンによって中間ファイルの接尾辞が異なる場合は、`plavif.ini` の `temp_suffixes` に追加してください（既定: `_DxO`, `_openWith`）。
 
