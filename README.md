@@ -6,7 +6,7 @@
 > 本プロジェクトは DxO Labs、AOMedia、SVT-AV1 / libaom / libavif の各プロジェクトとは無関係の非公式ツールであり、提携・承認・スポンサー関係はありません。
 > DxO および PhotoLab は DxO Labs の商標です。AV1 / AVIF / AOMedia は Alliance for Open Media の商標またはプロジェクトです。その他の名称は各所有者の商標です。
 
-**バージョン: 0.1.1**（初期プレビュー） ／ Windows 10・11 x64 ／ ライセンス: BSD-3-Clause
+**バージョン: 0.1.2**（初期プレビュー） ／ Windows 10・11 x64 ／ ライセンス: BSD-3-Clause
 
 ## 特徴
 
