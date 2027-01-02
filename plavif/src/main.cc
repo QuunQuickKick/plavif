@@ -35,12 +35,12 @@
 #include "common.h"
 #include "encode.h"
 #include "pl/exif.h"
-#include "win_decode.h"
 #include "pl/atomic_write.h"
 #include "pl/console.h"
 #include "pl/job.h"
 #include "pl/path.h"
 #include "pl/progress_window.h"
+#include "pl/wic.h"
 
 using Microsoft::WRL::ComPtr;
 namespace fs = std::filesystem;
@@ -456,9 +456,16 @@ bool ProcessFile(IWICImagingFactory* factory, const std::wstring& input,
   pl::DecodedImage img;
   std::wstring derr;
   std::vector<std::string> meta_warnings;
-  if (!pl::DecodeImageWithWic(factory, input, &img, &derr, &meta_warnings)) {
+  const pl::WicDecodeOptions decode_options;
+  if (!pl::DecodeImageWithWic(factory, input, decode_options, &img, &derr,
+                              &meta_warnings)) {
     *error = L"cannot decode image: " + derr;
     return false;
+  }
+  if (!img.iptc.empty()) {
+    meta_warnings.push_back(
+        "IPTC metadata is not supported in AVIF output; IPTC was skipped");
+    img.iptc.clear();
   }
   pl::EncodeResult res;
   std::string eerr;

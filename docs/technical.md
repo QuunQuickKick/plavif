@@ -8,10 +8,10 @@
    - exe と同じフォルダの `plavif.ini` を読み込み、CLI 引数で上書きする。
    - ログは `%LOCALAPPDATA%\plavif\plavif.log` に追記（2MB で `.old` にローテーション）。コンソールがない状態でエラーになった場合はメッセージボックスを表示。
    - **進捗表示**（`Output` クラスと `progress_window.cc`）: `pljxl` と同じ仕組み。`progress=true` かつ `--quiet` でないとき、コンソールありなら 2 ファイル以上で 1 行バー、コンソールなし＆リダイレクトなしなら 1 ファイルでも進捗ウィンドウを表示。`--no-progress` / `progress=false` で無効化。
-2. **デコード（`win_decode.cc`、変更なし）**
-   - ファイル先頭のマジックバイトで形式（TIFF / PNG / JPEG / BMP / GIF）を判定し、WIC で 1 フレーム目を読み込む。
+2. **デコード（共通コアの `pl::DecodeImageWithWic()`）**
+   - ファイル先頭のマジックバイトで形式（TIFF / PNG / JPEG / BMP / GIF）を判定し、WIC で 1 フレーム目を読み込む。デコード本体は `common/pltools-common` の `src/wic_decode.cc` にあり、plavif は既定の `WicDecodeOptions`（`kRgb` モード）で呼び出す。
    - ネイティブのピクセル形式から 8/16bit・RGB/グレーを判定し、`24bppRGB` / `48bppRGB` / `8bppGray` / `16bppGray` に変換する。RGBA 入力のアルファは WIC 変換で落ちる（v1 はアルファ非対応）。
-   - ICC は `GetColorContexts`（PNG の iCCP、TIFF のタグ 34675 へのフォールバックあり）。EXIF は JPEG の APP1、PNG の `eXIf`、TIFF はクラシック TIFF の IFD を直接解析して APP1 を構築する（IFD0 の未知タグ・Rating、ExifIFD / GPS / Interop の全タグ、MakerNote のバイト列を保持。画像構造タグと IFD1 サムネイルは除外）。BigTIFF や解析失敗時は WIC のメタデータから再構築し `note:` を出す。XMP は JPEG の APP1、PNG の iTXt（非圧縮・zlib 圧縮）、TIFF の WIC タグ 700 → クラシック TIFF 直接解析から取得。BMP / GIF は EXIF / XMP なし。IPTC（JPEG APP13 / TIFF タグ 33723・34377 / PNG の `Raw profile type iptc`）は AVIF の標準メタデータとして保持できないため、検出時は `note:` を出してスキップする（XMP にミラーされた情報は XMP として保持）。
+   - ICC は `GetColorContexts`（PNG の iCCP、TIFF のタグ 34675 へのフォールバックあり）。EXIF は JPEG の APP1、PNG の `eXIf`、TIFF はクラシック TIFF の IFD を直接解析して APP1 を構築する（IFD0 の未知タグ・Rating、ExifIFD / GPS / Interop の全タグ、MakerNote のバイト列を保持。画像構造タグと IFD1 サムネイルは除外）。BigTIFF や解析失敗時は WIC のメタデータから再構築し `note:` を出す。XMP は JPEG の APP1、PNG の iTXt（非圧縮・zlib 圧縮）、TIFF の WIC タグ 700 → クラシック TIFF 直接解析から取得。BMP / GIF は EXIF / XMP なし。IPTC（JPEG APP13 / TIFF タグ 33723・34377 / PNG の `Raw profile type iptc`）は AVIF の標準メタデータとして保持できないため、検出時は `main.cc` が `note:` を出してスキップする（XMP にミラーされた情報は XMP として保持）。
    - 16bit は 16bit のまま保持。画素バッファは 2GiB 上限、寸法は 65535×65535 上限。
 3. **出力名の決定**
    - `temp_suffixes`（既定 `_DxO` / `_openWith`）に一致する接尾辞を除去し、`元名 + suffix（既定 _avif） + .avif` を生成する。

@@ -14,21 +14,10 @@
 // Generic helpers, file limits and wide/UTF-8 conversions come from the
 // canonical pltools common core.
 #include "pl/file_io.h"
+#include "pl/image.h"
 #include "pl/text.h"
 
 namespace pl {
-
-struct DecodedImage {
-  uint32_t width = 0;
-  uint32_t height = 0;
-  bool is_16bit = false;
-  int channels = 3;  // 3 = RGB, 1 = grayscale
-  std::vector<uint8_t> pixels;  // tightly packed rows, native endian
-  std::vector<uint8_t> icc;     // raw ICC profile bytes (may be empty)
-  std::vector<uint8_t> exif;    // APP1 payload including "Exif\0\0" (may be empty)
-  std::vector<uint8_t> xmp;     // raw XMP packet bytes (may be empty)
-  std::wstring format;          // human readable, e.g. "TIFF 16-bit RGB"
-};
 
 // AV1 encoder selection. `kAuto` uses SVT-AV1 for 4:2:0 8/10-bit color lossy
 // images and libaom for everything else (grayscale, lossless, 4:2:2/4:4:4,
