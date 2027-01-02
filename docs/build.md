@@ -66,6 +66,7 @@ python -m venv .venv
 
 - `0.1.0` — 初期リリース。PhotoLab 9 中間ファイルの自動処理、TIFF / PNG / JPEG / BMP / GIF 入力、AVIF エンコード（既定 4:2:0・`quality=80`・`effort=5`、16bit 入力は 10bit、`--depth 12` 対応）、SVT-AV1 / libaom の自動選択、グレースケール 4:0:0、8bit ロスレス（4:4:4・identity 行列）、ICC / EXIF / XMP 保持、Orientation の `irot`/`imir` 反映、進捗表示、複数入力の並列処理（`jobs` / `--jobs`）、libavif v1.4.2・SVT-AV1 v4.3.1・libaom v3.15.3 以降の main 修正（固定コミット `32150627` / `2b58f5bf` / `1ac0eace`）を含む
 - `0.1.1` — ライセンス表記・同梱物の修正（機能変更なし）。libaom 同梱の fastfeat が `aom.lib` にリンクされることを `THIRD_PARTY_NOTICES.md` / `docs\technical.md` に反映し、aom 側の fastfeat ライセンス全文を `licenses\LICENSE.aom-fastfeat` として追加同梱（`dist\licenses\` は 11 ファイル）。テスト専用依存 Pillow のライセンス表記を `MIT-CMU License` に統一
+- `0.1.2` — 共通コアの WIC デコーダー（`pl::DecodeImageWithWic()`）へ移行（機能追加なし）。TIFF / PNG / JPEG / BMP / GIF の画素デコードと ICC / EXIF / XMP / IPTC の取得処理を `common/pltools-common` に統一し、plavif 側の `win_decode.cc` を削除。入出力形式・メタデータ保持・画質は従来どおり。WebP 入力と 65,535 画素超過時のエラー文言を明確化
 
 ### リリース手順
 
